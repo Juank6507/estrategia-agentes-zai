@@ -1,5 +1,19 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.6.1 (2026-11-08)
+
+### Motivacion
+Conciliacion del detonante de falta de contexto, remitida por el agente CZAI (proyecto contexto_zai, elemento C de su metodo DCEPI, informe del 2026-11-07) y dada por conciliada por el Director con orden de pasar directamente a E/P/I (S88-S89): el disparador correcto de la recuperacion es NO poder emitir la frase de control (o que el worklog no cuadre), pero el flujo documentado saltaba de la recuperacion por ficheros a la reemision de la frase, sin el paso de INVOCACION AL DAEMON del proceso contexto_zai — ampliar_contexto(chat_id_actual) en modo INCREMENTAL — ni la lectura de los 4 archivos de contexto de recuperacion. Enmienda menor de la v1.6 (ciclo DCEPI compacto, S88-S89): dcepi, contrato y spec v1.6 intocados; la invocacion vive SOLO en las dos sedes de la recuperacion; la creacion del daemon es competencia del proyecto contexto_zai, no de la estrategia.
+
+### Novedades
+1. **premisa_respuesta.md §3:** pasos nuevos 6 y 7 de la Recuperacion Espontanea — (6) invocar al daemon del proceso contexto_zai via ampliar_contexto(chat_id_actual) en modo INCREMENTAL (recupera los intercambios nuevos desde el ultimo timestamp procesado y los enriquece con la cascada W1+W2+W3, con bucle D7 MAX_ITER=5; invocar es USO de la API publica del proceso, no reparacion: la reparacion sigue siendo competencia del Director o del proyecto propietario) y (7) tras la actualizacion del contexto, leer los 4 archivos de contexto recuperacion en orden 03_objetivo_proyecto.md (identidad del proyecto) → 00_estado_actual.md (donde quedo: ultima instruccion, tema activo, errores abiertos) → 01_indice_recuperacion.md (mapa de bloques) → 02_decisiones_clave.md (lo ya decidido, no repetir); la reemision de la frase de control pasa de paso 6 a paso 8; anotacion del espejo al pie de la lista.
+2. **agent-context/herramientas.md §8:** filas nuevas 5 y 6 con la MISMA redaccion (espejo exacto, sincronia NH20 capa 1, verificado byte a byte) y la reemision pasa de fila 5 a fila 7; anotacion del espejo al pie de la tabla. La Via de escalado queda INTACTA (la conciliacion no viola la regla de reparacion externa: invocar es uso, no reparacion, §4.1 del informe).
+3. **Resto de la estrategia SIN CAMBIOS** (dcepi, contrato, spec v1.6, prompt_arranque, plantillas, update_estrategia.ps1 v4.1.0): ningun otro fichero cita la numeracion de la recuperacion; las remisiones a "seccion 3" y §8 siguen validas.
+
+### Archivos modificados
+- premisa_respuesta.md (§3: pasos 6-7 nuevos, reemision 6→8, anotacion del espejo), agent-context/herramientas.md (§8: filas 5-6 nuevas, reemision 5→7, anotacion del espejo)
+- meta/historial_versiones.md (esta entrada), meta/tareas_inmediatas.md, worklog_EP.md + worklog_EP.backup.md (S89), MANIFIESTO_ENTREGA.txt (regenerado, VERSION: 1.6.1)
+
 ## v1.6 (2026-11-06)
 
 ### Motivacion
