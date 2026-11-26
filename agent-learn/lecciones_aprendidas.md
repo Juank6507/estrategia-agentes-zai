@@ -120,3 +120,17 @@
 - **Contexto:** El congelamiento "LA plantilla no cambia" (v1.5.3) nacio para impedir una reduccion de la plantilla y de su invocacion; despues el Director fijo los 12 pasos del script de entrega y la plantilla quedo corta (8 brechas en el cruce de CZAI, informe conciliado). El EP no decidio por su cuenta: presento el choque (A ampliar / B instancia con deuda / C generador) y el Director concilio la A
 - **Leccion:** Ante un choque entre una norma vigente y una orden nueva del Director, el EP no decide: presenta el choque con opciones y costes, concilia con el Director, y asenta la sustitucion en el metodo; lo protegido por la norma anterior (no reducir) se conserva en la redaccion nueva
 - **Aplica cuando:** Normas que limitan cambios futuros y ordenes nuevas del Director sobre lo mismo
+
+---
+### L018 -- Provisionamiento fullstack obligatorio en el arranque
+- **Sesion:** v1.7 (meta-proyecto)
+- **Contexto:** El sandbox se recicla y pierde el proyecto Next.js base; sin el el dev server no corre (o responde 500) y el editor integrado del Director no se activa; el agente CZAI redescubrio el problema por la via del error (informe sesion 16, 2026-11-24: ~1 hora perdida y el Director sin editor toda la sesion)
+- **Leccion:** El provisionamiento se ejecuta tras clonar repos y antes de leer contexto (Paso 1.5 de prompt_arranque): invocar la skill fullstack-dev, verificar 200 en el puerto 3000 y solo entonces continuar; esta escrito en la primera parte del worklog y en prompt_arranque — no se redescubre por la via del error
+- **Aplica cuando:** Inicio de cada sesion y arranque de cualquier agente de proyecto
+
+---
+### L019 -- Todo requisito conciliado aterriza como regla exigible
+- **Sesion:** v1.7 (meta-proyecto)
+- **Contexto:** El contrato de tests conciliado en la v1.5 tenia 0 coincidencias en la v1.6.1 y "portabilidad" solo vivia en 2 documentos historicos de meta/ — verificado en disco en la S98: un acuerdo que solo vive en documentos historicos (specs, planes) SE PIERDE entre versiones
+- **Leccion:** Al cerrar cada E se verifica donde queda cada requisito como regla exigible (contrato NH, plantilla o metodo); sin sede operativa, no esta implementado; los historicos recuerdan, no sostienen
+- **Aplica cuando:** Cierre de la E de cualquier ciclo y revisiones integrales

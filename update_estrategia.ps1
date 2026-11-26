@@ -1,4 +1,4 @@
-# update_estrategia.ps1 -- v4.1.0
+# update_estrategia.ps1 -- v4.2.0
 # v4.0 (v1.4, conciliacion V1/V6): (1) el script PREGUNTA con valores predeterminados
 #       (Enter acepta): carpeta del .zip (por defecto Descargas; toma el estrategia_v#.#.zip
 #       mas reciente), carpeta del repo local (borra y reemplaza) y los DOS repos GitHub a
@@ -35,6 +35,12 @@
 #       local; la entrega solo aporta contenido (precedente v1.2: .git excluido).
 #       (4) Resto del algoritmo byte-identico al v4.0.2 (intervencion quirurgica, criterio 6
 #       de la spec v1.5, ampliado por la defensa del punto 3 con registro en la S61).
+# v4.2.0 (v1.7, decision de la P, S102): (1) REQUIRED_FILES pasa de 19 a 20 archivos: entra
+#       plantillas/plantilla_prompt_subagente_dcepi.md (plantilla del prompt de lanzamiento del
+#       subagente del modo skill DCEPI, dcepi.md seccion 1.1 -- los agentes de proyecto la
+#       necesitan). (2) OPERATIVO_KEEP sin cambios: ya incluye la carpeta plantillas/ completa,
+#       asi que la plantilla nueva viaja al paquete operativo sin tocar la lista. Nada se quita
+#       ni reduce.
 # ASCII-only: sin em-dash, sin smart quotes, sin caracteres Unicode especiales
 #
 # AMBITO: este script es EXCLUSIVO del meta-proyecto de estrategia (estrategia-agentes-zai).
@@ -143,6 +149,7 @@ $REQUIRED_FILES = @(
     "plantillas/worklog_template.md",
     "plantillas/plantilla_script_entrega_proyecto.ps1",
     "plantillas/plantilla_documento_consolidado.md",
+    "plantillas/plantilla_prompt_subagente_dcepi.md",
     "retorno/README.md",
     "update_estrategia.ps1"
 )
@@ -154,7 +161,7 @@ $REQUIRED_FILES = @(
 function Write-Title {
     Write-Host ""
     Write-Host "============================================" -ForegroundColor Cyan
-    Write-Host "  ACTUALIZACION DE ESTRATEGIA Z.ai (v4.1.0)" -ForegroundColor Cyan
+    Write-Host "  ACTUALIZACION DE ESTRATEGIA Z.ai (v4.2.0)" -ForegroundColor Cyan
     Write-Host "  zip -> repo local -> 2 repos GitHub" -ForegroundColor Cyan
     Write-Host "============================================" -ForegroundColor Cyan
     Write-Host ""

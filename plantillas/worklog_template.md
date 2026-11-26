@@ -1,7 +1,7 @@
 # WORKLOG
 
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║  PLANTILLA DE WORKLOG (v1.6)                                 ║ -->
+<!-- ║  PLANTILLA DE WORKLOG (v1.7)                                 ║ -->
 <!-- ║  Ubicacion: estrategia/plantillas/worklog_template.md        ║ -->
 <!-- ║  (en la raiz de la estrategia hasta la v1.4.2; desde la      ║ -->
 <!-- ║  v1.5 vive en plantillas/, por orden del Director).          ║ -->
@@ -22,10 +22,11 @@
 Al iniciar sesión, Z.ai te indicó que leyeras este archivo. Procede así:
 
 1. **Identidad:** este worklog te identifica (agente y proyecto). Con esa identidad consulta `agent-context/proyecto.md`: si tu proyecto no figura en su catálogo, avisa al Director; si figura, él te dice qué repositorio de la estrategia clonar (completo = meta-proyecto EP; operativo = agentes de proyecto) y qué repos de proyecto usar. Si la carpeta de la estrategia no existe, clona TU repo; si existe, actualízala (git pull).
-2. **Protocolo:** lee `worklog_protocolo.md` (fase de apertura: continuidad, número de sesión; fase de cierre: formato verbatim de la entrada).
-3. **Arranque:** sigue el Protocolo de Arranque de `prompt_arranque.md` (10 archivos, premisa de respuesta #1).
-4. **Protección de este archivo (NH20, dos capas):** la cabecera de estrategia (todo lo anterior a `--- ENTRADAS ---`) solo se actualiza por orden expresa del Director, sincronizada con esta plantilla en cada versión de la estrategia. Las entradas/historia (debajo de `--- ENTRADAS ---`) son intocables: añade tu entrada SOLO por debajo del marcador, con el formato de worklog_protocolo.md; nunca reescribir ni borrar entradas.
-5. **Aprendizaje:** los aprendizajes se proponen tras conciliar la E y antes del plan, y se implementan junto a todo lo demás, viajando dentro de la entrega (sin push directo desde el sandbox, regla v1.4).
+2. **Provisionamiento del entorno de trabajo (v1.7):** después de clonar/actualizar los repos y ANTES de leer los archivos de contexto (paso 4), PROVISIONA — **POR QUÉ:** el sandbox se recicla y pierde el proyecto Next.js base; sin él el dev server (puerto 3000) no corre o responde 500 y el editor integrado del Director no se activa (incidente CZAI sesión 16: ~1 hora perdida). **EN QUÉ PASO:** aquí, tras clonar/actualizar repos y antes de leer los 10 archivos. **CÓMO:** comprobar proyecto base completo (package.json con shadcn/ui, tailwind, prisma); si falta o es un mínimo que estorba, limpiar (package.json, tsconfig.json, next.config.js, node_modules, .next) e invocar la skill fullstack-dev (`Skill(command="fullstack-dev")`); verificar que GET http://127.0.0.1:3000/ responde 200; solo entonces continuar. Fallo bloqueante: documentar y escalar, no improvisar. Redacción canónica: prompt_arranque.md, Paso 1.5; ficha: entorno.md §5.
+3. **Protocolo:** lee `worklog_protocolo.md` (fase de apertura: continuidad, número de sesión; fase de cierre: formato verbatim de la entrada).
+4. **Arranque:** sigue el Protocolo de Arranque de `prompt_arranque.md` (10 archivos, premisa de respuesta #1).
+5. **Protección de este archivo (NH20, dos capas):** la cabecera de estrategia (todo lo anterior a `--- ENTRADAS ---`) solo se actualiza por orden expresa del Director, sincronizada con esta plantilla en cada versión de la estrategia. Las entradas/historia (debajo de `--- ENTRADAS ---`) son intocables: añade tu entrada SOLO por debajo del marcador, con el formato de worklog_protocolo.md; nunca reescribir ni borrar entradas.
+6. **Aprendizaje:** los aprendizajes se proponen tras conciliar la E y antes del plan, y se implementan junto a todo lo demás, viajando dentro de la entrega (sin push directo desde el sandbox, regla v1.4).
 
 --- ENTRADAS ---
 

@@ -104,3 +104,9 @@
 - **El problema:** El paso "extraer y ejecutar el script" estaba descrito de tres formas distintas (entorno.md: en Descargas; comunicacion.md y prompt_arranque.md: en la carpeta del proyecto); la variante entre archivos provoco confusiones operativas reales
 - **La solucion:** Las instrucciones operativas para el Director son canonicas y unicas (una sentencia de PowerShell que extrae y ejecuta); lo demas remite a la sede; una variante nueva es un defecto, no flexibilidad
 - **Referencia:** V6 (v1.4), L015, comunicacion.md P5
+
+---
+### AP18 -- Registrar requisitos conciliados solo en documentos historicos
+- **El problema:** Requisitos conciliados depositados solo en specs/planes de meta/ (documentos historicos) sin sede operativa: el contrato de test de la v1.5 tenia 0 coincidencias en la v1.6.1 y la portabilidad solo vivia en 2 historicos; el requisito se pierde entre versiones
+- **La solucion:** La sede de los requisitos es el contrato (NH), las plantillas o el metodo; los historicos recuerdan, no sostienen; al cerrar cada E, verificar donde queda cada requisito como regla exigible
+- **Referencia:** L019, S98 (verificacion en disco), NH29 (v1.7)

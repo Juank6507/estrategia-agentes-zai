@@ -1,4 +1,4 @@
-# plantilla_script_entrega_proyecto.ps1 -- plantilla v1.1 (estrategia Z.ai v1.5.4)
+# plantilla_script_entrega_proyecto.ps1 -- plantilla v1.2 (estrategia Z.ai v1.7)
 # Ubicacion: estrategia/plantillas/plantilla_script_entrega_proyecto.ps1 (PLANTILLA)
 # Destino instanciado en cada proyecto (NH15): <RAIZ_DEL_REPO_DEL_PROYECTO>/update_entrega.ps1
 #
@@ -23,7 +23,7 @@
 #   6. Elimina el contenido del repositorio local si existe, conservando .git (Remove-RepoLocal).
 #   7. Descomprime todo el .zip en el repositorio local (Expand-Zip).
 #   8. Valida segun la secuencia (sandbox Linux -> Windows del Director): Test-Contenido +
-#      Test-Precondiciones + Test-Funcionamiento (C1-C7).
+#      Test-Precondiciones + Test-Funcionamiento + Test-Portabilidad (C1-C8).
 #   9. Si pasa 100% -> paso siguiente. Si no -> Emit-TxtInforme: .txt legible con el problema
 #      (ademas del veredicto JSON); la entrega NO se aplica y vuelve al DCEPI (umbral cero).
 #  10. Re-ejecuta los pasos 6 y 7 (re-limpieza y re-descompresion tras la validacion;
@@ -39,6 +39,13 @@
 # se amplia con el .txt del paso 9 y el mensaje del nuevo flujo), la interfaz param(), los
 # marcadores <<...>> de CONFIGURACION, los codigos C1-C7, el veredicto JSON y el registro de
 # intentos. Contrato de instancia R6 sin cambios: sustituir marcadores <<...>> y nada mas.
+#
+# AMPLIACION v1.2 (v1.7, NH29, sin reduccion): se ANADE la funcion Test-Portabilidad con la
+# checklist de portabilidad ENUMERADA P1-P6 (codigo C8) y su bloque de configuracion
+# $ComandosPortabilidad; NO se quita ni reduce nada: interfaz param(), las 18 funciones
+# existentes, marcadores, codigos C1-C7, veredicto JSON, registro de intentos y sentencia
+# intactos (L017). El paso 8 pasa a validar contenido + condiciones + funcionamiento +
+# portabilidad (C1-C8).
 #
 # REGLA DE GENERACION R6 (dcepi.md I.3.a): el agente de proyecto instancia ESTA plantilla
 # sustituyendo TODOS los marcadores <<...>> por datos reales del proyecto (prohibido el
@@ -90,6 +97,13 @@ $TestsE2E = @(
 # (c) Condiciones previas (I.3.c): cada comando debe terminar en exit 0 para cumplir
 $CondicionesPrevias = @(
     # <<CONDICIONES_PREVIAS: un comando de comprobacion por linea>>
+)
+
+# (b-bis) PORTABILIDAD DUAL (NH29, v1.7): checklist ENUMERADA P1-P6; un comando por item,
+# cada uno debe terminar en exit 0 para cumplir (verifica lo automatizable en Windows;
+# lo declarativo se instancia con la comprobacion que lo evidencia)
+$ComandosPortabilidad = @(
+    # <<COMANDOS_PORTABILIDAD: un comando por linea, UNO POR ITEM P1-P6 de la checklist>>
 )
 
 # Lo no automatizable queda senalado y escala (R5): cada item con su razon y quien lo valida
@@ -248,6 +262,38 @@ function Test-Funcionamiento {
     $datosOk = ($FuenteDatos -ne "" -and $FuenteDatos -notlike "<<*>>")
     Write-Check "C5" "fuente de datos declarada y real o lo mas real posible (R4/NH25)" $datosOk
     if (-not $datosOk) { $fallos += "C5: fuente de datos de la validacion no declarada o con marcador sin instanciar" }
+    return $fallos
+}
+
+# ============================================================
+#  (b-bis) PORTABILIDAD DUAL (NH29, v1.7): checklist enumerada P1-P6
+# ============================================================
+
+function Test-Portabilidad {
+    Write-Host "  (b-bis) Portabilidad dual NH29, v1.7..." -ForegroundColor White
+    $fallos = @()
+    $items = @(
+        "P1: imports sin rutas absolutas ni dependencias exclusivas de un solo entorno",
+        "P2: rutas relativas a la raiz del proyecto; separadores portables",
+        "P3: textos y codigo en UTF-8 sin BOM; escrituras de ficheros con codificacion declarada",
+        "P4: fines de linea definidos; diffs normalizando CRLF<->LF",
+        "P5: sentencias de prueba y tests del baremo ejecutables en AMBOS entornos; equivalente documentado si alguno difiere",
+        "P6: ningun comando del baremo que solo exista en uno de los dos entornos"
+    )
+    $i = 0
+    foreach ($cmd in $ComandosPortabilidad) {
+        $i++
+        try {
+            $out = & cmd.exe /c $cmd 2>&1
+            if ($LASTEXITCODE -ne 0) { $fallos += "C8: item P$i de portabilidad fallo ($($items[$i-1])) ($cmd): $out" }
+        } catch {
+            $fallos += "C8: item P$i de portabilidad lanzo error ($cmd): $_"
+        }
+    }
+    if ($ComandosPortabilidad.Count -lt $items.Count) {
+        $fallos += "C8: la checklist de portabilidad exige un comando por item (P1-P6, $($items.Count) en total); llegaron $($ComandosPortabilidad.Count)"
+    }
+    Write-Check "C8" "checklist de portabilidad enumerada P1-P6 verificada (NH29, v1.7)" ($fallos.Count -eq 0)
     return $fallos
 }
 
@@ -508,6 +554,7 @@ try {
     $fallos += Test-Contenido
     $fallos += Test-Precondiciones
     $fallos += Test-Funcionamiento
+    $fallos += Test-Portabilidad
     Write-Check "C7" "cierre por construccion: veredicto asentado y publicacion condicionada (I.3.e)" $true
 
     # Fase 4: Veredicto (paso 9; si no pasa al 100%, .txt con el problema y exit 1)

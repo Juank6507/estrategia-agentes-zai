@@ -61,9 +61,9 @@ Consulta obligatoria por respuesta, segun el elemento vigente. Cada fila se emit
 | Elemento | Consulta obligatoria | Reglas activas (capa 1) | Forma de salida |
 |---|---|---|---|
 | **D** | dcepi.md (D.0 + 13 factores), herramientas.md, worklog, tareas_inmediatas | NH1, NH14 (+ NH3/NH13 en el tono) | Diagnostico con los 13 factores respondidos; sin tocar archivos |
-| **C** | dcepi.md (C), contrato.md, agent-learn/preferencias_director.md | NH8 (unica excepcion: auto-recuperacion), NH14 | Conciliacion punto por punto; aqui el Director fija el baremo estrategico |
+| **C** | dcepi.md (C), contrato.md, agent-learn/preferencias_director.md | NH8 (unica excepcion: auto-recuperacion), NH14, NH28, NH29 | Conciliacion punto por punto; aqui el Director fija el baremo estrategico |
 | **E** | dcepi.md (E: 13 factores), spec/DTI del proyecto, dcpa retirado (no consultar) | NH2, NH6, NH14, NH18 | Especificacion: 13 factores + alcance por archivos + criterios de aceptacion; barrido de lo retirado |
 | **P** | dcepi.md (P), criterios tecnicos del Director | NH2, NH21, NH22, NH23 | Plan que responde a la spec; el Director no lo valida, solo prioriza el orden |
-| **I** | dcepi.md (I.1/I.2/I.3), contrato.md (NH completas), worklog_protocolo.md | NH1, NH2, NH6, NH8, NH14, NH18, NH23 | Intervenciones quirurgicas + veredictos JSON del Critico + entrega I.3.a-d |
+| **I** | dcepi.md (I.1/I.2/I.3), contrato.md (NH completas), worklog_protocolo.md | NH1, NH2, NH6, NH8, NH14, NH18, NH23, NH28, NH29 | Intervenciones quirurgicas + veredictos JSON del Critico + entrega I.3.a-d |
 
 Reglas activas = minimo obligatorio por elemento; el contrato completo (NH1-NH23) aplica siempre.

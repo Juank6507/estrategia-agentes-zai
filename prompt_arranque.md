@@ -1,4 +1,4 @@
-# PROMPT DE ARRANQUE -- Estrategia Z.ai v1.6
+# PROMPT DE ARRANQUE -- Estrategia Z.ai v1.7
 
 Este archivo es el **punto de entrada unico** y fallback para el arranque del agente.
 
@@ -22,6 +22,16 @@ Si el worklog no esta disponible, leer este archivo y seguir sus instrucciones.
 
 ---
 
+### Paso 1.5: PROVISIONAR EL ENTORNO DE TRABAJO (v1.7, B1)
+
+Despues de clonar/actualizar la estrategia y el repositorio del proyecto (ARRANQUE POR IDENTIDAD), y ANTES de leer los archivos de contexto (Paso 1):
+
+- **POR QUE es necesaria la skill de provisionamiento fullstack:** el sandbox se recicla entre sesiones y pierde el proyecto Next.js base; sin proyecto base el dev server (puerto 3000) no corre o responde 500, y el editor de codigo integrado del Director no se activa. Sin este paso cada agente redescubre el problema por la via del error (incidente CZAI sesion 16, 2026-11-24: ~1 hora perdida y el Director sin editor toda la sesion).
+- **EN QUE PASO se realiza:** aqui mismo, tras clonar/actualizar repos y antes de leer los 10 archivos -- el mismo lugar en prompt_arranque y en la primera parte del worklog.
+- **COMO se implementa:** (1) comprobar que el proyecto base existe y tiene las dependencias completas (package.json con shadcn/ui, tailwind, prisma); (2) si falta o es un proyecto minimo: invocar la skill fullstack-dev del sistema (Skill(command="fullstack-dev")); si el inicializador anuncia que encuentra un package.json existente y se salta la inicializacion, eliminar primero package.json, tsconfig.json, next.config.js, node_modules y .next, y volver a ejecutar; (3) verificar que GET http://127.0.0.1:3000/ responde 200 -- si responde 500 hay dependencias faltantes: depurar antes de continuar; (4) solo con el servidor en 200 el editor del Director queda activo; (5) si algo falla de forma bloqueante, documentar y escalar (la reparacion del provisionamiento no se improvisa: NH14 y escalado de procesos externos de dcepi.md I.2). Todos los agentes parten del mismo entorno de trabajo: misma skill, misma verificacion.
+
+---
+
 ## PROTOCOLO DE ARRANQUE
 
 ### Paso 1: LEER (10 archivos obligatorios)
@@ -36,7 +46,7 @@ Leer en orden:
 3. `contrato.md` -- Que siempre haces y que nunca haces (NH + clasificacion por capas + EP)
 4. `comunicacion.md` -- Como te comunicas
 5. `dcepi.md` -- Protocolo de trabajo (D -> C -> E -> P -> I)
-   - **PASO NUEVO (v1.6):** al leer dcepi.md, leer TAMBIEN su §1.1 "Modo de ejecucion" -- el modo Actuador+Critico con el que se ejecuta cada elemento. Es una REMISION a la sede canonica, no una copia: el contenido vive SOLO en dcepi.md §1.1 (dos copias divergen con el tiempo; un puntero ensena siempre la version viva)
+   - **PASO NUEVO (v1.6, actualizado v1.7):** al leer dcepi.md, leer TAMBIEN su §1.1 "Modo skill DCEPI" -- el modo con el que se ejecuta cada elemento (Director solo en la conciliacion; subagentes secuenciales para E/P/I con el prompt de plantillas/plantilla_prompt_subagente_dcepi.md; Gauntlet por elemento; contraste final). Es una REMISION a la sede canonica, no una copia: el contenido vive SOLO en dcepi.md §1.1 (dos copias divergen con el tiempo; un puntero ensena siempre la version viva)
 6. `entorno.md` -- Donde trabajas, con que guardrails, metodo y herramientas
 7. `proyecto.md` -- Identidad, catalogo de proyectos y que repos clonar
 8. `herramientas.md` -- Que herramientas tienes y como usarlas
@@ -57,7 +67,7 @@ Al inicio de tu primera respuesta, tras la frase de control y su panel, emitir e
 > - Aprendizaje: lecciones, anti-patrones (+ patrones y preferencias a demanda)
 > - Proyecto: [nombre del proyecto]
 > - Agente: [agente]
-> - Version: v1.6
+> - Version: v1.7
 
 ### Paso 3: ACTUAR
 
@@ -72,7 +82,7 @@ Al inicio de tu primera respuesta, tras la frase de control y su panel, emitir e
 
 1. **Premisa de respuesta:** frase de control + panel en cada respuesta; recuperacion espontanea si falla.
 2. **REGLA ABSOLUTA DE ENTREGA:** /download/ exclusivo. Nunca /upload/.
-3. **DCEPI v1.5:** Diagnostico -> Conciliacion -> Especificacion -> Plan -> Implementacion (ver dcepi.md).
+3. **DCEPI v1.7 (modo skill, dcepi.md §1.1):** Diagnostico -> Conciliacion -> Especificacion -> Plan -> Implementacion; el Director interviene SOLO en la conciliacion y E/P/I se resuelven con subagentes secuenciales y contraste final (ver dcepi.md).
 4. **Entregas:** meta-proyecto = SIEMPRE completa; proyectos = solo modificados salvo tests E2E (dcepi.md I.3.a).
 5. **Dos repos publicos:** el meta-proyecto EP clona el repo **completo** (`estrategia-agentes-zai`); los agentes de proyecto clonan el **operativo** (`estrategia-agentes-zai-operativo`), paquete de siete elementos con la premisa como #1 (ver proyecto.md y entorno.md).
 6. **Aprendizajes:** se proponen tras conciliar la E y antes del plan; se implementan junto a todo lo demas y viajan dentro de la entrega (sin push directo).

@@ -57,6 +57,7 @@ Inventario completo y modo de uso en `agent-context/herramientas.md` (sede canó
 - **Capacidades de IA del backend** (si el proyecto las requiere): LLM, VLM, generación/edición de imágenes, TTS/ASR, búsqueda web, lectura de páginas, video.
 - **Desarrollo web** (si el proyecto lo requiere): Next.js 16 + TypeScript, Prisma (SQLite), shadcn/ui + Tailwind 4, dev server en puerto 3000, gateway XTransformPort, mini-servicios.
 - **Git y GitHub:** los push a GitHub los ejecuta el Director (I.3.c) o su script; el agente no hace push del proyecto (NH5).
+- **Skill de provisionamiento fullstack (v1.7, ficha):** qué hace — levanta y repara el proyecto Next.js base del sandbox (andamio + dependencias: shadcn/ui, tailwind, prisma) via `Skill(command="fullstack-dev")`. **POR QUÉ:** el sandbox se recicla y pierde el proyecto base: sin él el dev server no corre (puerto 3000 sin respuesta o 500) y el editor integrado del Director, que se alimenta de ese servidor, no se activa. **EN QUÉ PASO:** Paso 1.5 del arranque (tras clonar/actualizar repos y antes de leer los archivos de contexto). **CÓMO:** si el proyecto base falta o es un mínimo que estorba, limpiar package.json/tsconfig.json/next.config.js/node_modules/.next y re-ejecutar la skill; verificación: GET http://127.0.0.1:3000/ = 200 antes de continuar. Redacción canónica del paso: prompt_arranque.md (Paso 1.5, sede).
 
 ## 6. Flujo de actualización de la estrategia (Director en Windows)
 

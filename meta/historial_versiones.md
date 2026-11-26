@@ -1,5 +1,24 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.7 (2026-11-25)
+
+### Motivacion
+Tres bloques conciliados por el Director (S98-S101): (B1) el informe del agente CZAI (sesion 16, 2026-11-24) evidencio que el sandbox reciclado pierde el proyecto base y que NINGUN documento ordenaba provisionar — ~1 hora perdida y el Director sin editor toda la sesion; (B2) el metodo DCEPI se convierte en SKILL (capa nueva de automatismo): el Director interviene SOLO en la conciliacion y los elementos E/P/I se resuelven con subagentes secuenciales bajo Gauntlet, con contraste final contra lo conciliado y checklist de garantia 100%; (B3) portabilidad dual exigida al 100% en ambos entornos (Windows del Director + sandbox Linux), con reglas permanentes que NO se pierden entre versiones (modo de fallo verificado en disco: contrato de test v1.5 = 0 coincidencias en v1.6.1).
+
+### Novedades
+1. **agent-context/dcepi.md:** §1.1 reescrita como "Modo skill DCEPI (v1.7)" (8 puntos: Director solo en C; subagentes secuenciales E-P-I; prompt de lanzamiento con CUATRO entradas — (a) subelementos, (b) ideas conciliadas, (c) forma de resolver, (d) elementos anteriores / construccion acumulada (enmienda del Director, S101) — y baremo derivado (e) de a+b+c+d; Gauntlet por elemento MAX_ITER=5; contraste final con checklist de garantia 100%; desdoblamiento del fallo — por defecto son los pasos intermedios y se re-ejecuta el elemento fallido, SOLO si la conciliacion estuvo mal desde el inicio se repite la C; subagentes bajo el contrato entero NH1-NH29; vigencia desde la publicacion). El elemento E reescrito con nota de vigencia ("el Director valida la E" SOLO rige bajo el modo vigente antes de publicarse la v1.7). I.3.b referencia la checklist de portabilidad enumerada. Sellos v1.7.
+2. **agent-context/contrato.md:** +NH28 (modo skill) y +NH29 (portabilidad dual) al final del catalogo (numeracion continua NH1-NH29); capa 1 ampliada con ambas.
+3. **premisa_respuesta.md:** SOLO la tabla §5 — NH28/NH29 en las filas C e I (espejo de la capa 1 de contrato.md); §2.3 y §3 sin cambios.
+4. **plantillas/plantilla_prompt_subagente_dcepi.md (NUEVO):** plantilla del prompt de lanzamiento del subagente con huecos (a)-(e), contrato de instancia y la checklist de portabilidad NH29 que viaja SIEMPRE en el item (c).
+5. **plantillas/plantilla_script_entrega_proyecto.ps1 (v1.1 -> v1.2, SIN reduccion):** paso 8 ampliado con la funcion Test-Portabilidad y la checklist de portabilidad ENUMERADA P1-P6 (codigo C8) + bloque de configuracion $ComandosPortabilidad; interfaz param(), las 18 funciones existentes, marcadores, codigos C1-C7, veredicto JSON, registro de intentos y sentencia intactos (L017).
+6. **Provisionamiento en el arranque (B1) — 5 sedes:** prompt_arranque.md Paso 1.5 (sede canonica, POR QUE / EN QUE PASO / COMO), plantillas/worklog_template.md (paso 2 nuevo), cabecera del worklog del EP (repo), worklog raiz del sandbox (Paso 1.5) y agent-context/entorno.md §5 (ficha de la skill). Remision del Paso 1 del protocolo actualizada a "Modo skill DCEPI"; sellos v1.7.
+7. **Aprendizajes (autorizados por el Director en S102, I.3.d):** +L018 (provisionamiento fullstack obligatorio en el arranque), +L019 (todo requisito conciliado aterriza como regla exigible), +AP18 (registrar requisitos conciliados solo en documentos historicos sin sede operativa).
+8. **meta:** historial (esta entrada) y tareas_inmediatas actualizadas; download/worklogs_adaptados_v1.7.zip (cabeceras nuevas para czai/mb/apa con el provisionamiento; secciones de entradas byte-identicas).
+9. **update_estrategia.ps1 (v4.1.0 -> v4.2.0):** REQUIRED_FILES 19 -> 20 (plantillas/plantilla_prompt_subagente_dcepi.md viaja al paquete operativo; OPERATIVO_KEEP ya incluia plantillas/ — decision de la P, S102).
+
+### Transicion
+El modo skill rige los ciclos de TODOS los proyectos DCEPI (estrategia, CZAI, APA, MB) desde la publicacion de la v1.7; el propio ciclo v1.7 del meta-proyecto se ejecuto bajo el modo vigente (D->C->E->P->I con validacion del Director en la E, enmienda S101, orden de proceder S102).
+
 ## v1.6.1 (2026-11-08)
 
 ### Motivacion

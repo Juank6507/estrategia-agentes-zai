@@ -36,6 +36,8 @@
 | NH25 | Apoyar un veredicto de validación en fallbacks o mocks (v1.5, R4): los datos de toda validación son reales si existen; si no es posible, los más reales posibles declarándolo en la evidencia; los mocks presentes quedan marcados como desarrollo, nunca como validación |
 | NH26 | Retornar información del agente a la estrategia por una vía distinta de la vía repositorios en 2 momentos (v1.5, R1): M1, documento único consolidado (desde plantillas/plantilla_documento_consolidado.md) en retorno/documento_consolidado.md del repo del proyecto, tras aprobación expresa del Director; M2, cosecha por el agente EP desde el fichero de entornos al actualizar la estrategia. Lo general viaja en el documento consolidado; lo particular, en el worklog del proyecto |
 | NH27 | No dar por terminado un elemento sin su Gauntlet, ni dar por terminada una implementación sin cumplir el baremo táctico del Gauntlet fijado en la Conciliación del ciclo y probado con datos reales antes de empaquetar (v1.6). El Gauntlet se exige en sus dos niveles — por elemento y de terminación —; sin Gauntlet no hay terminación ni entrega |
+| NH28 | Ejecutar el método DCEPI fuera del modo skill (v1.7): el Director interviniendo en elementos distintos de la conciliación; elementos E/P/I sin subagente secuencial lanzado con el prompt de la plantilla (plantillas/plantilla_prompt_subagente_dcepi.md) con sus cuatro entradas (a)-(d) y el baremo derivado (e) (dcepi.md §1.1); contraste final omitido; o entrega sin la checklist de garantía 100% conciliado |
+| NH29 | Implementar sin funcionalidad 100% en AMBOS entornos — Windows del Director + sandbox Linux — o dejar un requisito de portabilidad solo en documentos históricos sin sede operativa (v1.7): rutas relativas y separadores portables, UTF-8 sin BOM, fines de línea definidos, sentencias de test y baremo ejecutables en ambos entornos; la checklist enumerada viaja en el paso 8 de la plantilla del script de entrega (Test-Portabilidad, C8) y en el ítem (c) del prompt del subagente |
 
 ---
 
@@ -75,7 +77,7 @@ Antes de entregar cualquier archivo modificado:
 
 | Capa | Mecanismo | Reglas que intervienen |
 |---|---|---|
-| **Capa 1 — Consulta en la premisa** | El agente consulta las reglas escritas antes/durante cada intervención | NH1, NH2, NH6, NH8, NH14, NH18, NH23, NH27 (mínimo obligatorio por elemento; la tabla completa vive en premisa_respuesta.md) |
+| **Capa 1 — Consulta en la premisa** | El agente consulta las reglas escritas antes/durante cada intervención | NH1, NH2, NH6, NH8, NH14, NH18, NH23, NH27, NH28, NH29 (mínimo obligatorio por elemento; la tabla completa vive en premisa_respuesta.md) |
 | **Capa 2 — Veredicto JSON** | El Crítico emite el veredicto con schema fijo {"aprobado", "items_fallados", "motivo", "vuelve_a", "comandos_fallidos"} | Todas las NH aplicables a lo verificado |
 | **Capa 3 — Programática** | Umbral cero: `git diff --name-only`, grep de residuos = 0, exit 0; con fallo, no sale del sandbox | NH12 (entrega completa), NH18, criterios de aceptación de la E |
 
