@@ -1,5 +1,22 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.8 (2026-11-28)
+
+### Motivacion
+Dos fallos reales del ciclo v1.7 en produccion (post-mortem CZAI, conciliacion del Director S112-S113): (F1) el Critico acepto el auto-veredicto del subagente sin evidencia de ejecucion (juez y parte); (F2) la entrega incluyo un zip con carpetas ausentes que la checklist no detecto porque verificaba ficheros modificados y no carpetas completas. Decision del Director: la Capa 3 del contrato se convierte en enforcement EN VUELO mediante un MOTOR UNICO de guardrails (pequeno y reutilizable), con las reglas como datos en un registro conciliado. La estadistica externa de fracaso de proyectos de IA (el "94%") se cita SOLO como motivacion externa no verificada en disco, nunca como criterio (NH25).
+
+### Novedades
+1. **guardrails/ (capa nueva):** engine.py (motor unico: validar() con fail-closed, cargar_registro() con E3/E4, verificar_hash_registro() E2, CLI --staged con exit 2, sin dependencias externas); validators.py (biblioteca de 5 validadores: guardia_ruta, guardia_comando, comparacion_inventario, evidencia_requerida, patron_advertencia); rules.yaml (registro conciliado GH-01..GH-11, hash SHA256 firmado, solo el Director lo modifica NH28); hooks/pre-commit (shim bash); install.sh + install.ps1 (gemelos NH29: core.hooksPath + aviso post-clonado I.3.e); report.py (bloqueos vs dudas, tasa de duda, consultas en vuelo); tests/ (56 pruebas pytest, evidencia del Gauntlet); README.md.
+2. **agent-context/contrato.md:** una linea nueva bajo la tabla de las 3 capas (enforcement en vuelo v1.8: VIOLACION→bloqueo, DUDA→permitir+registrar, ERROR TECNICO→bloqueo; E1-E4). Numeracion NH intacta.
+3. **agent-context/dcepi.md:** dos notas (v1.8) — Gauntlet: veredicto verde desde EJECUCION MECANICA de las sentencias (GH-07) e integridad por inventario recursivo zip↔repo↔manifiesto (GH-06); I.3.a: empaquetado exige doble entorno (GH-05) y contraste auditoria↔workspace sin pendientes (GH-08), via motor guardrails/.
+4. **agent-learn:** +L020 y +L021 (lecciones_aprendidas.md), +AP19 (anti_patrones.md), con autorizacion del Director.
+5. **meta/spec_estrategia_v1.8.md:** memoria integral de la E (origen, E1-E4, semantica de veredictos, registro conciliado, biblioteca, regla de oro de consulta, instalacion, metricas, absorcion de las decisiones del INFORME-EP-002, invariantes).
+
+### Transicion
+Las 29 NH quedan intactas; P4 intacto (el Director SOLO en la conciliacion: ninguna regla GH consulta al Director en vuelo, E4); el motor se somete a sus propias reglas (su suite pytest es su Gauntlet). Tras el re-clonado (I.3.e) re-ejecutar guardrails/install.sh (o install.ps1): .git/config no viaja en las entregas.
+
+---
+
 ## v1.7 (2026-11-25)
 
 ### Motivacion

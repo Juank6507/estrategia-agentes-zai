@@ -134,3 +134,15 @@
 - **Contexto:** El contrato de tests conciliado en la v1.5 tenia 0 coincidencias en la v1.6.1 y "portabilidad" solo vivia en 2 documentos historicos de meta/ — verificado en disco en la S98: un acuerdo que solo vive en documentos historicos (specs, planes) SE PIERDE entre versiones
 - **Leccion:** Al cerrar cada E se verifica donde queda cada requisito como regla exigible (contrato NH, plantilla o metodo); sin sede operativa, no esta implementado; los historicos recuerdan, no sostienen
 - **Aplica cuando:** Cierre de la E de cualquier ciclo y revisiones integrales
+
+### L020 -- Toda verificacion que deba existir es exigida por una herramienta que bloquea el avance
+- **Sesion:** v1.8 (meta-proyecto)
+- **Contexto:** Fallo real del ciclo v1.7 en produccion — el Critico acepto el auto-veredicto del subagente sin validar evidencia alguna, y una checklist verifico ficheros modificados pero no las carpetas completas del zip: dos controles que "existian" en el metodo pero nada los exigia en el momento de la operacion
+- **Leccion:** Una regla que pide verificar no es verificacion — quien pide y quien cumple no pueden ser la misma parte (juez y parte); el empaquetado debe NEGARSE a continuar sin veredicto-evidencia desde ejecucion mecanica (GH-07) y sin inventario recursivo completo (GH-06); la verificacion necesaria se aterriza como herramienta que bloquea el avance, no como frase en un documento
+- **Aplica cuando:** Diseno de cualquier control de calidad del metodo y revision de entregas
+
+### L021 -- La completitud de una entrega se comprueba por inventario recursivo de carpetas
+- **Sesion:** v1.8 (meta-proyecto)
+- **Contexto:** El mismo fallo del ciclo v1.7 — zip entregado con carpetas ausentes que la checklist no detecto porque su unit de verificacion era el fichero modificado, no la carpeta
+- **Leccion:** La completitud se verifica comparando inventarios RECURSIVOS de ficheros Y carpetas zip↔repo↔manifiesto (GH-06), nunca listas planas de ficheros modificados (GH-03); la unidad correcta de la verificacion de entrega es el arbol completo del paquete, con delta explicito de ausentes y extras
+- **Aplica cuando:** Empaquetado y verificacion de entregas

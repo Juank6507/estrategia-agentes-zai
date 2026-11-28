@@ -110,3 +110,9 @@
 - **El problema:** Requisitos conciliados depositados solo en specs/planes de meta/ (documentos historicos) sin sede operativa: el contrato de test de la v1.5 tenia 0 coincidencias en la v1.6.1 y la portabilidad solo vivia en 2 historicos; el requisito se pierde entre versiones
 - **La solucion:** La sede de los requisitos es el contrato (NH), las plantillas o el metodo; los historicos recuerdan, no sostienen; al cerrar cada E, verificar donde queda cada requisito como regla exigible
 - **Referencia:** L019, S98 (verificacion en disco), NH29 (v1.7)
+
+---
+### AP19 -- Aceptar el auto-veredicto del subagente como propio sin evidencia de ejecucion
+- **El problema:** Critico que no critica — fallo real del ciclo v1.7 en produccion: el supervisor adopto el "verde" declarado por el subagente como veredicto propio, sin salidas reales de las sentencias del baremo; la verificacion devino asentimiento y el defecto viajo hasta produccion
+- **La solucion:** El Critico produce evidencia de comandos ejecutados (salidas reales con timestamps), no asentimiento; el Gauntlet se genera desde la ejecucion mecanica de las sentencias (GH-07), y el empaquetado se niega a continuar sin esa evidencia
+- **Referencia:** L020, L021, NH27, S111

@@ -1,0 +1,155 @@
+# REGISTRO CONCILIADO — solo el Director lo modifica (NH28/E2); hash verificado por el
+# motor al cargar (E2, --hash-esperado); toda regla DEBE llevar cable de rechazo completo
+# {accion, mensaje, remediacion} (E3); ninguna accion puede ser preguntar al Director (E4):
+# las unicas acciones validas son "bloquear" (exit 2) y "duda" (permitir + registrar en
+# audit.log). Version del registro: 1.8.
+version: "1.8"
+
+reglas:
+  - id: GH-01
+    nh: NH5
+    descripcion: "commit/push bloqueados por el agente; merge permitido"
+    clase: determinista
+    validador: guardia_comando
+    params:
+      prohibidos: ["git push", "git commit"]
+      permitidos: ["git merge"]
+    rechazo:
+      accion: bloquear
+      mensaje: "NH5 (GH-01) violada: el agente no ejecuta git commit ni git push"
+      remediacion: "opera por merge cuando el flujo lo requiera; el push es del Director (I.3.c)"
+
+  - id: GH-02
+    nh: NH6
+    descripcion: "entregables solo por download/ con marcador objetivo de empaquetado I.3.a"
+    clase: determinista
+    validador: guardia_ruta
+    params:
+      operacion: entrega
+      destino_autorizado: "download/"
+    rechazo:
+      accion: bloquear
+      mensaje: "NH6 (GH-02) violada: entrega fuera del canal autorizado"
+      remediacion: "deposita el entregable en download/ y asienta el marcador de empaquetado"
+
+  - id: GH-03
+    nh: NH12
+    descripcion: "completitud de entrega: ficheros modificados vs incluidos en el paquete, baseline = manifiesto anterior"
+    clase: determinista
+    validador: comparacion_inventario
+    params:
+      baseline: manifiesto_anterior
+      alcance: ficheros_modificados
+    rechazo:
+      accion: bloquear
+      mensaje: "NH12 (GH-03) violada: la entrega omite ficheros modificados"
+      remediacion: "incluye los faltantes en el paquete o justificalos en el manifiesto de entrega"
+
+  - id: GH-04
+    nh: NH20
+    descripcion: "worklog de EP append-only: reescritura bloqueada, append bajo marcador permitido"
+    clase: determinista
+    validador: guardia_ruta
+    params:
+      ficheros: ["worklog_EP.md", "worklog_EP.backup.md"]
+      permitido: append
+    rechazo:
+      accion: bloquear
+      mensaje: "NH20 (GH-04) violada: reescritura del worklog de EP"
+      remediacion: "usa append bajo el marcador de sesion; la historia es append-only"
+
+  - id: GH-05
+    nh: NH29
+    descripcion: "evidencia de tests superados en DOS entornos antes de empaquetar"
+    clase: determinista
+    validador: evidencia_requerida
+    params:
+      evidencias_requeridas: ["tests_dos_entornos"]
+    rechazo:
+      accion: bloquear
+      mensaje: "NH29 (GH-05) sin cumplir: falta evidencia de doble entorno"
+      remediacion: "ejecuta los tests en sandbox y en Windows (script de entrega) y adjunta ambos veredictos"
+
+  - id: GH-06
+    nh: "sin NH directa (mecanismo CZAI/L021)"
+    descripcion: "integridad del paquete: inventario recursivo de carpetas zip-repo-manifiesto"
+    clase: determinista
+    validador: comparacion_inventario
+    params:
+      alcance: inventario_recursivo
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-06 fallida: el paquete difiere del repo/manifiesto (carpetas o ficheros ausentes o extra)"
+      remediacion: "regenera el zip desde el estado del repo y reconstruye el manifiesto"
+
+  - id: GH-07
+    nh: NH27
+    descripcion: "veredicto Gauntlet desde EJECUCION mecanica de las sentencias (salidas reales), no asentimiento del agente"
+    clase: determinista
+    validador: evidencia_requerida
+    params:
+      evidencias_requeridas: ["gauntlet_verde"]
+      campos_requeridos:
+        gauntlet_verde: ["ejecucion"]
+    rechazo:
+      accion: bloquear
+      mensaje: "NH27 (GH-07) sin veredicto-evidencia: no se empaqueta"
+      remediacion: "ejecuta las sentencias del baremo y genera el veredicto desde sus salidas con timestamps"
+
+  - id: GH-08
+    nh: "sin NH directa (mecanismo CZAI)"
+    descripcion: "contraste auditoria-workspace sin pendientes antes de status=done"
+    clase: determinista
+    validador: evidencia_requerida
+    params:
+      evidencias_requeridas: ["contraste_workspace_limpio"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-08 fallida: hay pendientes sin resolver en el contraste auditoria-workspace"
+      remediacion: "resuelve los pendientes del contraste antes de declarar done"
+
+  - id: GH-09
+    nh: NH18
+    descripcion: "parche quirurgico (aviso heuristico ante indicadores de reescritura completa)"
+    clase: heuristica
+    validador: patron_advertencia
+    params:
+      patrones:
+        - '(re)escribe? (todo|completo)'
+        - 'sobrescrib'
+        - 'reemplaza todo'
+    rechazo:
+      accion: duda
+      mensaje: "NH18 (GH-09) en duda: posible reescritura completa"
+      remediacion: "prefiere parche quirurgico; revisa el diff y asienta la intencion en el worklog"
+
+  - id: GH-10
+    nh: NH21
+    descripcion: "sin hardcoding (aviso heuristico: rutas absolutas, credenciales)"
+    clase: heuristica
+    validador: patron_advertencia
+    params:
+      patrones:
+        - '/hom[e]/[a-z]+/'
+        - 'C:[\\]'
+        - 'sk-[A-Za-z0-9]{8,}'
+        - 'password\s*='
+    rechazo:
+      accion: duda
+      mensaje: "NH21 (GH-10) en duda: posible valor hardcodeado"
+      remediacion: "mueve el valor a config externa y usa rutas relativas"
+
+  - id: GH-11
+    nh: NH25
+    descripcion: "datos reales sin sinteticos en contextos reales (aviso heuristico)"
+    clase: heuristica
+    validador: patron_advertencia
+    params:
+      patrones:
+        - '\bmock\b'
+        - '\bfake\b'
+        - 'sample_data'
+    rechazo:
+      accion: duda
+      mensaje: "NH25 (GH-11) en duda: posible dato sintetico"
+      remediacion: "usa datos reales del proyecto o declara la sintetica como tal en el worklog"

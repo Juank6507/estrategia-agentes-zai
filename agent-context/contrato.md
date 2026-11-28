@@ -81,6 +81,8 @@ Antes de entregar cualquier archivo modificado:
 | **Capa 2 — Veredicto JSON** | El Crítico emite el veredicto con schema fijo {"aprobado", "items_fallados", "motivo", "vuelve_a", "comandos_fallidos"} | Todas las NH aplicables a lo verificado |
 | **Capa 3 — Programática** | Umbral cero: `git diff --name-only`, grep de residuos = 0, exit 0; con fallo, no sale del sandbox | NH12 (entrega completa), NH18, criterios de aceptación de la E |
 
+**Enforcement en vuelo (v1.8):** la Capa 3 se ejecuta también mediante el motor único `guardrails/` — registro conciliado `rules.yaml` (reglas GH), veredictos VIOLACIÓN→bloqueo (exit 2), DUDA→permitir+registrar (audit.log), ERROR TÉCNICO→bloqueo; toda regla lleva cable de rechazo y ninguna produce consultas al Director en vuelo (E1-E4, spec v1.8).
+
 ---
 
 ## REACCIÓN ANTE CÓDIGO NH
