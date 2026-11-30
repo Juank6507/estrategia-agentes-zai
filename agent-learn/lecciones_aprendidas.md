@@ -146,3 +146,21 @@
 - **Contexto:** El mismo fallo del ciclo v1.7 — zip entregado con carpetas ausentes que la checklist no detecto porque su unit de verificacion era el fichero modificado, no la carpeta
 - **Leccion:** La completitud se verifica comparando inventarios RECURSIVOS de ficheros Y carpetas zip↔repo↔manifiesto (GH-06), nunca listas planas de ficheros modificados (GH-03); la unidad correcta de la verificacion de entrega es el arbol completo del paquete, con delta explicito de ausentes y extras
 - **Aplica cuando:** Empaquetado y verificacion de entregas
+
+### L022 -- El zip de entrega NUNCA incluye .git (causa Access denied en Windows)
+- **Sesion:** v7.1.1 → v7.1.2 (contexto_zai)
+- **Contexto:** El staging del zip copio `.git` por error (`cp -r .git .`). El script `Remove-RepoLocal` conserva el `.git` existente del repo local; al descomprimir el zip que tambien trae `.git`, `Expand-Archive` choco con los archivos read-only de `.git/objects/` y aborto con "Access to the path .git/objects/... is denied" en Windows del Director
+- **Leccion:** El zip de entrega SIEMPRE se genera sin `.git` (patron correcto: `cp -r contexto_zai/* staging/` sin copiar `.git`). Adicionalmente, `Remove-RepoLocal` y `Expand-Zip` del script de entrega limpian atributos read-only de `.git` antes de operar (medida defensiva). El `.git` del repo local se conserva intacto; el del zip colisiona y aborta
+- **Aplica cuando:** Generacion de cualquier zip de entrega de proyecto (meta-proyecto o proyecto de aplicacion)
+
+### L023 -- Las sentencias de prueba del script de entrega requieren prefijo de paquete + PYTHONPATH=parent
+- **Sesion:** v7.1.2 → v7.1.3 (contexto_zai)
+- **Contexto:** El veredicto RECHAZO la entrega v7.1.2 con 10 items fallados. 9 de 10 eran `ModuleNotFoundError: No module named 'contexto_zai'`. Causa raiz: el codigo usa imports absolutos `from contexto_zai.platforms.interfaces import ...` que requieren el directorio PADRE del repo en `sys.path`. Solo `pipeline.py` tenia auto-config de `sys.path` (lineas 43-64); los demas modulos (`pipeline_cascada`, `pipeline_w3`, `pipeline_d7`, `pipeline_archivos`, `platforms/zai/zai_llm`, `coordinador/__init__`) no la tenian. Las sentencias de prueba hacian `cd /d <repo> && python -c "from pipeline_cascada import ..."` (cwd=repo, sin PYTHONPATH=parent), por lo que los imports absolutos dentro de esos modulos fallaban. Adicionalmente, las sentencias usaban imports sin prefijo (`from pipeline_cascada import`) mientras el codigo usa `from contexto_zai.pipeline_cascada import`, creando dos arboles de modulos distintos cuando ambos estilos coexistian — eso causaba tambien `issubclass(ZaiLLM, PlatformLLM) == False` (dual class loading)
+- **Leccion:** Las sentencias de prueba del script de entrega SIEMPRE: (1) usan el prefijo de paquete completo (`from contexto_zai.pipeline_cascada import`, nunca `from pipeline_cascada import`); (2) el script setea `$env:PYTHONPATH = (dir padre del repo)` antes de ejecutar Test-Funcionamiento. Esto vale para cualquier proyecto Python con estructura de paquete. Las sentencias con prefijo `contexto_zai.` cargan todo desde el mismo arbol de modulos (PYTHONPATH parent), eliminando el dual module loading que causaba `issubclass == False` y `ModuleNotFoundError`
+- **Aplica cuando:** Diseno de sentencias de prueba para cualquier script de entrega de proyecto Python con estructura de paquete
+
+### L024 -- SubagentTask (y BaseModel de pydantic) NO son dataclass: usar model_fields o __fields__
+- **Sesion:** v7.1.2 → v7.1.3 (contexto_zai)
+- **Contexto:** El veredicto RECHAZO la entrega v7.1.2 con 1 item: `TypeError: must be called with a dataclass type or instance` al usar `dataclasses.fields(SubagentTask)`. `SubagentTask` es `pydantic.BaseModel`, no `dataclass`
+- **Leccion:** Los modelos de pydantic NO se introspectan con `dataclasses.fields()`. Usar `SubagentTask.model_fields` (pydantic v2) o `SubagentTask.__fields__` (pydantic v1), con deteccion dinamica: `set((SubagentTask.model_fields if hasattr(SubagentTask, 'model_fields') else SubagentTask.__fields__).keys())`. Antes de escribir una sentencia de prueba que introspecta campos, verificar si el modelo es dataclass o BaseModel
+- **Aplica cuando:** Diseno de sentencias de prueba que introspectan campos de modelos Python

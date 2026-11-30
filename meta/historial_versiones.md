@@ -1,5 +1,21 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.8.1 (2026-11-30)
+
+### Motivacion
+Orden directa del Director (S117, trace 1a22a3a8ab6a28c9): integrar las lecciones L022, L023 y L024 (fichero adjunto) al fichero correspondiente y empaquetar nuevamente. Las tres lecciones provienen del ciclo v7.1.1 -> v7.1.3 del proyecto de aplicacion contexto_zai y son de alcance general: se aterrizan en agent-learn/lecciones_aprendidas.md del meta-proyecto para que todos los agentes que parten de la misma estrategia las hereden (L022: el zip de entrega NUNCA incluye .git — causa Access denied en Windows; L023: las sentencias de prueba de scripts de entrega Python requieren prefijo de paquete completo + PYTHONPATH=parent; L024: los modelos pydantic NO se introspectan con dataclasses.fields() — usar model_fields/__fields__). Ciclo v1.8 intocado: ningun cambio de metodo, contrato ni guardrails.
+
+### Novedades
+1. **agent-learn/lecciones_aprendidas.md:** +L022, +L023, +L024 (parche quirurgico de append verificado: los 148 primeros renglones L001-L021 conservan byte a byte el hash 158830bb... ya asentado en el manifiesto v1.8; el cambio es unicamente el bloque nuevo de 19 renglones).
+2. **meta/historial_versiones.md:** esta entrada (la convencion newest-first del fichero).
+3. **MANIFIESTO_ENTREGA.txt:** regenerado (VERSION: 1.8.1; 60 entradas, umbral cero verificado contra el zip por el propio motor guardrails, dogfooding GH-06).
+4. **Resto de la estrategia SIN CAMBIOS:** contrato, dcepi, premisa, prompt_arranque, plantillas, update_estrategia.ps1, guardrails/ (el registro GH-01..GH-11 y su hash fa94dfc6... intocados) y spec v1.8.
+
+### Transicion
+NH intacta; modo skill v1.7 vigente; tras la mitad Windows del Director (update_estrategia.ps1) y su push, los agentes re-ejecutan el post-clonado v1.8 (guardrails/install.sh o install.ps1) como siempre. El asiento S117 del worklog es posterior al empaquetado (patron conocido: viaja en la entrega siguiente, precedente S115/S116).
+
+---
+
 ## v1.8 (2026-11-28)
 
 ### Motivacion

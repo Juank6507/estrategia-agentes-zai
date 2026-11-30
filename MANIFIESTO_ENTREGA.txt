@@ -1,8 +1,8 @@
-# MANIFIESTO_ENTREGA -- estrategia v1.8 (meta-proyecto)
+# MANIFIESTO_ENTREGA -- estrategia v1.8.1 (meta-proyecto)
 # Destino: raiz del repositorio C:\Python\Proyectos\estrategia (y de todo .zip de entrega I.3.a)
 # Generado por el agente EP en sandbox. Verificacion SHA256 umbral cero (update_estrategia.ps1 v4.2.0).
 # Formato: <sha256>  <ruta relativa con / ; el manifest no se lista a si mismo>
-VERSION: 1.8
+VERSION: 1.8.1
 82009c8d75560caa84ad5997a1fd250dc2e99bd60519dcf916639ee94a30f5aa  agent-context/comunicacion.md
 8f34d187abaffa1701ce7b69288ba4abbafdcf7f3bd01e048279901da7a45dcb  agent-context/contrato.md
 1235e8530cec4225a08426cb7bdeebb4bf70c124f1fcc0d302aaa6b2a6550311  agent-context/dcepi.md
@@ -11,7 +11,7 @@ e674d17e27b2a9ee5f1c43bb1dbf8e7a8b92a4f0df011ef55fb7a3f342b3a575  agent-context/
 762df55223410d557ef01fc5b6d6c17f790b9c44e4e37541e1c563be7db15ef4  agent-context/identidad.md
 19ceee021e1fe6ced632ed8b23e7434c67d6318a3dd454e8c8541f5ae7ad7e51  agent-context/proyecto.md
 96e507d5b59219a37d460b3e1ff25d72fa8bc0ec1bcf4f267c2f6672ae271abb  agent-learn/anti_patrones.md
-158830bb313ce7dd05674d1b47baac464cb71be749e016daf1b7c2ca87820f01  agent-learn/lecciones_aprendidas.md
+a91dc4de6ea7df3411c9a161a24e57926fe6cd36fda1d08e9b3fb89eef6e17f9  agent-learn/lecciones_aprendidas.md
 de3235c4654ba2fde1429f24d9ce2dd4392b23568d0a3f69dea06b9c7cd090da  agent-learn/patrones_recurrentes.md
 0cc754cbf3fa1be76be91ac2132c818cb98396f531a74600c9a2fde3609d3eef  agent-learn/preferencias_director.md
 da83078ceabd511148d946faf1de1259a98308ae990bf21d3dd3017d6ac978e5  guardrails/README.md
@@ -35,7 +35,7 @@ e24c4c705576aae98a00b69137c0bc2792a6e5523fa2a0a1c2236840e1087015  guardrails/tes
 3d9fefde0da998ede022aa26ec097aa88680accc3b1a379d7063c72159825f3c  meta/director-only/informe_estrategia_v1.1.md
 ce1d5d8bc71be871d9a517ffc65f59f0e8d3bca2423e22fa9c82279b901f2617  meta/director-only/prompt_inicio_sesion.txt
 5ea8de6c88b84e7667efb076578904ca990a0c85b7e960997a5f9886b3386ecd  meta/director-only/prompt_templates.md
-a571a268b1e09fc44178a474051cf4a30f4fa5df8212ee7bd7f75e86aa2fe809  meta/historial_versiones.md
+5aa1ba8bea600263cbd97b14bfed08e9cf921d0f766d1e71a9101bee2aa30ad7  meta/historial_versiones.md
 19b0bb9038659e6aa1146bfbc24fc949474e9c26e849cf7de42f141b7b0f3e1a  meta/informe_revision_integral_v1.4.md
 97b15b6f3cfaa2b8258aca36a736f74347178471f1b3148d541cab579058a94b  meta/plan_estrategia_v1.1.md
 e59ceedd8c980be5a87738e69e830dde6dcaaf9bb821f16b943942fa31ca37ae  meta/plan_estrategia_v1.2.md
@@ -60,6 +60,6 @@ a5d72ae55b84acb58d857ac52f780a61b130b4e6388af8186aa1857251a82a70  premisa_respue
 9469d15961e75b8d2db124b06af4d706f8d3b189decf01678664a95fc4f9f70c  prompt_arranque.md
 7f75a2d9e02dda2719173dac868b8f3442271ba6acbcd5031c33123fb4c63c05  retorno/README.md
 8bac7d31e0a63de15f4cfd402480c2629c9fcfc998f89dc8fef7e7b5b85ebc90  update_estrategia.ps1
-395774f1547482cab60c685975ff8d090171831859ce70fd0fd532ebba846783  worklog_EP.backup.md
-395774f1547482cab60c685975ff8d090171831859ce70fd0fd532ebba846783  worklog_EP.md
+1e14f7c327b4c9f7f9f3fd6417a5dccc2490e5185f1133bf1341359b31fe4b50  worklog_EP.backup.md
+1e14f7c327b4c9f7f9f3fd6417a5dccc2490e5185f1133bf1341359b31fe4b50  worklog_EP.md
 f64c3a691c2d4701b6ee1c8ccf8e129e842e54c0947a4214d5a0cf95ee75a023  worklog_protocolo.md
