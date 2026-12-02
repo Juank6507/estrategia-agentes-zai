@@ -1,5 +1,21 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.8.2 (2026-12-02)
+
+### Motivacion
+Remision formal del agente CZAI al EP, endosada por el Director (S119, trace 1a234496ab7bb0f9): el agente CZAI no supo lanzar el daemon del proceso contexto_zai que genera el contexto de su chat y diagnosticó mal una parada del servicio como OOM por observar de forma intrusiva (lanzó el daemon a mano y disparó POST /pipeline-run desde el sandbox) en lugar de leer el log oficial. Petición: incluir en la estrategia la sección "Cómo lanzar y observar el daemon del pipeline contexto_zai" con los 4 puntos que CZAI fijó. Competencias intactas: los bugs del proceso los corrige el agente CZAI, propietario del proceso — el EP documenta la operación en la estrategia, no repara ni rodea.
+
+### Novedades
+1. **agent-context/herramientas.md +§9** (título exacto pedido por el Director): los 4 puntos de la remisión verbatim — el daemon SIEMPRE corre en segundo plano; forma correcta de lanzarlo (script dedicado `bash mini-services/_launch.sh`, que lanza jwt-bridge 8086, task-bridge 8087 y pipeline-daemon 8088); la observación se hace por el log oficial `mini-services/pipeline-daemon/serve.log` (registro de cada paso P1-P19); el daemon es PASIVO (el ciclo lo dispara el proceso contexto_zai en su arranque); PROHIBIDO lanzar el daemon a mano y disparar POST /pipeline-run desde el sandbox para "observar" (origen del falso diagnóstico de OOM). Con nota de competencias (EP documenta, CZAI repara) y de origen. Parche quirúrgico verificado: +14 renglones, 0 eliminados.
+2. **Remisión de una línea en §8** de herramientas.md (fuera de la tabla): el agente en recuperación que llega a la fila 5 del daemon encuentra la §9 de operación del servicio. La tabla §8 y su espejo en premisa_respuesta.md §3 quedan INTACTOS (la remisión no toca las filas espejadas; NH20 intacta).
+3. **Sede única (L015):** herramientas.md es la sede del dato; entorno.md SIN CAMBIOS (ninguna duplicación).
+4. **Resto de la estrategia SIN CAMBIOS:** contrato, dcepi, premisa, prompt_arranque, plantillas, update_estrategia.ps1, guardrails/ (registro GH-01..GH-11 y su hash fa94dfc6... intocados), spec v1.8, ciclo v1.8.1.
+
+### Transicion
+NH intacta; modo skill v1.7 vigente; empaquetado v1.8.2 con umbral cero por el propio motor (GH-06/GH-07); tras la mitad Windows del Director, los agentes re-ejecutan el post-clonado v1.8 (guardrails/install.sh o install.ps1). El asiento S119 del worklog es posterior al empaquetado (patrón conocido: viaja en la entrega siguiente).
+
+---
+
 ## v1.8.1 (2026-11-30)
 
 ### Motivacion

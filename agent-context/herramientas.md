@@ -88,6 +88,20 @@ La herramienta de recuperacion de contexto es 100% por ficheros y no depende de 
 
 Las filas 5 y 6 viven en espejo exacto en `premisa_respuesta.md` §3 (sincronía NH20 capa 1).
 
+La operación del SERVICIO del daemon (lanzarlo y observarlo: script dedicado, log oficial, pasividad y prohibiciones) está en la §9 de este fichero.
+
 **Sobre la compresion de contexto:** la perdida de contexto por compresion es INVISIBLE para el agente (percibe continuidad, no arranque). El disparador correcto no es "sentir el corte": es NO poder emitir la frase de control, o que el registro del worklog no cuadre. Ante cualquiera de las dos senales, ejecutar esta seccion sin pedir permiso.
 
 **Via de escalado (si la recuperacion falla):** si los ficheros de recuperacion no estan disponibles (estrategia ausente, worklog truncado, clon imposible), el agente NO improvisa y NO toca nada: informa al Director con el diagnostico exacto (que fichero falta, que se intento, que resultado dio) y espera instruccion. Si un proceso externo falla (p. ej. contexto_zai), su reparacion es competencia del Director o del proyecto propietario del proceso: el agente documenta el fallo y escala; no lo repara ni lo rodea.
+
+## 9. Cómo lanzar y observar el daemon del pipeline contexto_zai (v1.8.2)
+
+Remisión del agente CZAI, endosada por el Director: la operación del servicio del pipeline es conocimiento de estrategia para TODOS los agentes. Los bugs del proceso los corrige el agente CZAI, propietario del proceso — el EP documenta en la estrategia, no repara ni rodea. Rutas relativas al sandbox del proyecto contexto_zai.
+
+1. El daemon SIEMPRE corre en segundo plano.
+2. La forma correcta de lanzarlo es el script dedicado: `bash mini-services/_launch.sh` — lanza los 3 mini-servicios: jwt-bridge (puerto 8086), task-bridge (puerto 8087) y pipeline-daemon (puerto 8088).
+3. La observación se hace leyendo el log del daemon: `mini-services/pipeline-daemon/serve.log` — ahí queda registro de cada paso P1-P19. Esa es la vía de observación, no la intrusiva.
+4. El daemon es PASIVO: no genera ciclos por sí mismo. El ciclo lo dispara el proceso contexto_zai en su arranque.
+5. PROHIBIDO: lanzar el daemon a mano y disparar `POST /pipeline-run` desde el sandbox para "observar" — eso fue lo que hizo mal el agente CZAI y produjo el falso diagnóstico de OOM.
+
+(Origen: la sesión de trabajo en que el agente CZAI no supo lanzar el daemon y diagnosticó mal una parada del servicio como OOM; el error se asentó en su worklog y la remisión llegó por conducto del Director, sesión S119 del meta-proyecto.)
