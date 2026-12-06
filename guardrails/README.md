@@ -1,13 +1,16 @@
-# guardrails/ — motor único de enforcement en vuelo (v1.8)
+# guardrails/ — motor único de enforcement en vuelo (v1.9)
 
 ## Qué es
 
 El motor ÚNICO que convierte la Capa 3 del contrato (verificación programática
 post-hoc) en **enforcement EN VUELO**: valida reglas del registro conciliado
 `rules.yaml` en el momento de la operación (pre-commit de git, puertas de avance
-del empaquetado) y bloquea o registra según el veredicto. Es un solo motor
-reutilizable para todas las reglas (decisión del Director, S112-S113): las
-reglas son DATOS (`rules.yaml`), no código; añadir una regla no toca el motor.
+del empaquetado, puerta de la ficha de conciliación `--ficha`) y bloquea o
+registra según el veredicto. Es un solo motor reutilizable para todas las reglas
+(decisión del Director, S112-S113): las reglas son DATOS (`rules.yaml`), no
+código; añadir una regla que use los 9 validadores existentes no toca el motor
+(nota v1.9: los validadores de trazabilidad/calidad/perímetro se añadieron a la
+biblioteca en la v1.9.0 — excepción única documentada).
 
 Motivación histórica (fallos REALES del ciclo v1.7 en producción):
 1. Un Crítico aceptó el auto-veredicto del subagente sin evidencia de ejecución
@@ -72,6 +75,38 @@ inventarios/evidencias del contexto de empaquetado: se invocan por API
 (`engine.validar(regla, objetivo, contexto)`) en las puertas de avance del
 flujo, no desde el hook.
 
+## La puerta de la ficha de conciliación (v1.9)
+
+Cada proyecto DCEPI lleva **una ficha de conciliación por proyecto y ciclo**
+(`guardrails/registros/registro_conciliacion_<proyecto>_<ciclo>.yaml`): cada
+tarea conciliada (id C-XX) con sus criterios de comprobación en el catálogo
+CERRADO de cuatro tipos — presencia | ausencia | test_existente | inventario —
+que la clase Python del motor interpreta (nada se ejecuta como shell libre; los
+comandos de prueba solo corren si su prefijo está en
+`comandos_permitidos` de la regla). El Director CONGELA la ficha al cerrar la C
+y el motor verifica su SHA256 al cargar (`--hash-ficha`): ficha alterada no
+arranca. La puerta ejecuta GH-12..GH-19 en orden canónico y aplica fail-closed:
+
+```bash
+# Gauntlet por elemento (pre): muestra cada criterio ejecutado
+python3 guardrails/engine.py --rules guardrails/rules.yaml --hash-esperado <H>\
+  --ficha guardrails/registros/registro_conciliacion_<proyecto>_<ciclo>.yaml \
+  --hash-ficha <HF> --fase pre
+# Puerta de empaquetado (final): contraste final mecánico incluido (GH-16);
+# exige --evidencias (p. ej. critico_subagente) — sin verde no hay zip
+python3 guardrails/engine.py --rules guardrails/rules.yaml --hash-esperado <H> \
+  --ficha ... --hash-ficha <HF> --fase final --evidencias guardrails/registros/evidencias_<...>.yaml
+```
+
+Reglas de puerta: **GH-12** trazabilidad C→E (la spec cita toda la ficha),
+**GH-13** E→P (todo criterio en alguna fase del plan, sin linealidad),
+**GH-14** P→I (todo criterio con veredicto OK del Crítico), **GH-15** Gauntlet
+desde la ficha congelada, **GH-16** contraste final mecánico, **GH-17** Crítico
+subagente independiente (no se acepta autoveredicto), **GH-18** calidad
+estática por umbrales (AST), **GH-19** perímetro del grafo quirúrgico. Los
+ciclos de mantenimiento menor con orden completa del Director quedan exentos
+de ficha (conciliación v1.9.0, P11).
+
 ## Conciliar una regla nueva (SOLO el Director)
 
 1. El Director decide la regla en la conciliación (C) — vía NH28. Nadie más
@@ -96,13 +131,14 @@ jamás en vuelo: duda = permitir + registrar (E4).
 
 | Fichero | Papel |
 |---|---|
-| `engine.py` | motor único: `validar()`, `cargar_registro()` (E3/E4), `verificar_hash_registro()` (E2), CLI `--staged` |
-| `validators.py` | biblioteca de 5 validadores: `guardia_ruta`, `guardia_comando`, `comparacion_inventario`, `evidencia_requerida`, `patron_advertencia` (+ dataclass `Veredicto`) |
-| `rules.yaml` | registro conciliado GH-01..GH-11 (solo el Director lo modifica, NH28) |
+| `engine.py` | motor único: `validar()`, `cargar_registro()` (E3/E4), `verificar_hash_registro()` (E2), CLI `--staged`, puerta `--ficha` (v1.9) |
+| `validators.py` | biblioteca de 9 validadores: `guardia_ruta`, `guardia_comando`, `comparacion_inventario`, `evidencia_requerida`, `patron_advertencia` (v1.8) + `trazabilidad_registro`, `ejecucion_criterios`, `calidad_estatica`, `perimetro_grafo` (v1.9) (+ dataclass `Veredicto`) |
+| `rules.yaml` | registro conciliado GH-01..GH-19 (solo el Director lo modifica, NH28) |
+| `registros/` | fichas de conciliación congeladas por proyecto y ciclo + veredictos y evidencias del Gauntlet (v1.9) |
 | `hooks/pre-commit` | shim bash → `engine.py --staged` |
 | `install.sh` / `install.ps1` | instaladores gemelos (core.hooksPath + post-clonado I.3.e) |
 | `report.py` | informe de audit.log: bloqueos vs dudas, tasa de duda, consultas en vuelo |
-| `tests/` | Gauntlet de la E: 56 pruebas pytest |
+| `tests/` | Gauntlet de la E: 88 pruebas pytest (v1.9) |
 
 ## Métricas
 

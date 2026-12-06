@@ -1,5 +1,22 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v1.9.0 (2026-12-05)
+
+### Motivacion
+Informe del agente CZAI (lagunas DCEPI/EPI, contexto_zai v7.0→v7.4) endosado por el Director (S120, trace 1a24c65134b701c1): los guardrails v1.8 (GH-01..GH-11) garantizan la mecanica de entrega e integridad pero NADA garantiza que lo conciliado en C llegue implementado — la cadena CEPIC se rompe en C→E y el Gauntlet prueba solo lo que el agente eligio probar (10 lagunas confirmadas contra el repo, ninguna refutada). Conciliacion estructurada P0-P12 cerrada punto por punto por el Director (S121 trace 1a24cfb951b14a15; S122 trace 1a24d092e37cb841: cierre P1 con firma y P7/P8 absorbidos en P4/P5). Premisa rectora del Director: la estrategia convierte en skill el ciclo CEPIC mediante hooks mecanicos estructurados por una clase en codigo Python; nada garantizable queda a la valoracion del agente.
+
+### Novedades
+1. **Ficha de conciliacion legible por maquina (C-01):** guardrails/registros/registro_conciliacion_estrategia_v1.9.0.yaml — 13 items C-00..C-12 con 28 criterios del catalogo CERRADO (presencia | ausencia | test_existente | inventario); congelada y firmada SHA256 699a5c052a949a3c95c628f1ea2bddd2b7e2b5c2be06d5aa1808c3413d252d03 (el motor la verifica al cargar con --hash-ficha; nota: re-congelacion asentada en S122 por ajuste de caso del criterio C-09.2, contenido de la conciliacion intocado). Una ficha por proyecto y ciclo (C-10); ciclos de mantenimiento menor exentos (C-11).
+2. **Motor v1.9 (clase Python, sin dependencias externas, NH29):** +4 validadores — trazabilidad_registro (roles spec/plan/veredictos), ejecucion_criterios (ejecuta TODOS los criterios de la ficha congelada; comandos solo con prefijo autorizado, fail-closed), calidad_estatica (AST con umbrales conciliados: funcion 60 renglones, 7 parametros, 20 decisiones, modulo 520), perimetro_grafo (modificados dentro del grafo declarado). +Puerta --ficha (--hash-ficha, --fase pre|final, --evidencias): fase pre = Gauntlet por elemento con detalle por criterio; fase final = puerta de empaquetado con contraste final mecanico (GH-16).
+3. **Registro v1.9 con 8 reglas nuevas deterministas (C-02..C-06, C-08, C-09):** GH-12 trazabilidad C→E (la spec cita toda la ficha); GH-13 E→P (todo criterio en alguna fase, sin linealidad); GH-14 P→I (todo criterio con veredicto OK); GH-15 Gauntlet desde la ficha congelada; GH-16 contraste final mecanico en la puerta de empaquetado; GH-17 Critico SUBAGENTE INDEPENDIENTE (no se acepta autoveredicto, evidencia con origen subagente — P9: el agente deja de ejercer de Critico por consumo de contexto); GH-18 calidad estatica por umbrales (NH, buenas practicas, OOP, modularizacion, atomicidad — P5); GH-19 perimetro del grafo quirurgico (P4: grafo secuencial declarado ANTES de intervenir). Hash del registro: bd6a21352c2b7c9a0d8de8ab22b541dd2a082b260369985b4dfe3325867ac200. E3/E4 intactos (C-07.2: barrido de ausencia de consultas al Director = 0).
+4. **Enmiendas de metodo NH18 en dcepi.md (9 parches de anadir-solo):** ficha y congelacion en C; citacion de ids y barrido de PRESENCIA en E (lo conciliado debe ESTAR, no solo verificar que lo retirado no esta); cobertura no lineal en P; grafo secuencial en I.1; Critico subagente independiente en §1.1-4 e I.2; Gauntlet desde la ficha congelada en el Gauntlet de terminacion; contraste final mecanico en I.3.a.
+5. **Gauntlet:** tests 56→88 (4 baterias nuevas, una por validador, + ampliacion de conftest/test_engine/test_reglas_parametrizado a 19 reglas y 9 validadores); 88/88 VERDE en sandbox. Spec v1.9.0 (citra la firma y los 28 criterios), plan v1.9.0 (cobertura criterio→fase no lineal + grafo de 23 entradas).
+
+### Transicion
+NH intacta; modo skill v1.7 vigente; la v1.8.2 (remision del daemon, S119) sigue pendiente de mitad Windows + push del Director y viaja COMO PARTE de esta entrega v1.9.0 (reemplazo total). Empaquetado con umbral cero por el propio motor: puerta --ficha --fase final (GH-12..GH-19) + puertas v1.8 (GH-03/05/06/07/08) + GH-06 zip↔repo↔manifiesto. Tras la mitad Windows del Director, los agentes re-ejecutan el post-clonado v1.8 (guardrails/install.sh o install.ps1). El asiento S122 del worklog es posterior al empaquetado (patron conocido: viaja en la entrega siguiente).
+
+---
+
 ## v1.8.2 (2026-12-02)
 
 ### Motivacion

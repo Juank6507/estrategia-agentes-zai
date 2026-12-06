@@ -28,8 +28,11 @@ import sys
 from datetime import datetime
 
 from validators import (OK, DUDA, ERROR_TECNICO, VIOLACION, Veredicto,
-                        comparacion_inventario, evidencia_requerida,
-                        guardia_comando, guardia_ruta, patron_advertencia)
+                        calidad_estatica, comparacion_inventario,
+                        ejecutar_todos_los_criterios, ejecucion_criterios,
+                        evidencia_requerida, guardia_comando, guardia_ruta,
+                        patron_advertencia, perimetro_grafo,
+                        trazabilidad_registro)
 
 VALIDADORES = {
     "guardia_ruta": guardia_ruta,
@@ -37,6 +40,10 @@ VALIDADORES = {
     "comparacion_inventario": comparacion_inventario,
     "evidencia_requerida": evidencia_requerida,
     "patron_advertencia": patron_advertencia,
+    "trazabilidad_registro": trazabilidad_registro,
+    "ejecucion_criterios": ejecucion_criterios,
+    "calidad_estatica": calidad_estatica,
+    "perimetro_grafo": perimetro_grafo,
 }
 
 CAMPOS_OBLIGATORIOS = ("id", "nh", "descripcion", "clase", "validador", "rechazo")
@@ -189,6 +196,102 @@ def verificar_hash_registro(ruta_yaml, hash_esperado):
     return digesto == str(hash_esperado).strip().lower()
 
 
+# ------------------------------------------------- puerta de la ficha (v1.9)
+
+ORDEN_PUERTA = {
+    "pre": ["GH-12", "GH-13", "GH-15", "GH-18", "GH-19"],
+    "final": ["GH-12", "GH-13", "GH-14", "GH-15", "GH-16", "GH-17", "GH-18", "GH-19"],
+}
+
+
+def _cargar_ficha(ruta_ficha, hash_ficha):
+    """Carga la ficha congelada con verificacion de firma (E2 de la ficha) y
+    estructura minima: items con id y criterios (E3 de la ficha)."""
+    if hash_ficha and not verificar_hash_registro(ruta_ficha, hash_ficha):
+        raise ErrorRegistroInvalido("el hash de la ficha no coincide (E2): ficha alterada tras congelarse")
+    ficha = _cargar_yaml(ruta_ficha)
+    if not isinstance(ficha.get("items"), list) or not ficha.get("items"):
+        raise ErrorRegistroInvalido("la ficha no contiene la lista 'items'")
+    for item in ficha["items"]:
+        if not isinstance(item, dict) or not str(item.get("id") or "").strip():
+            raise ErrorRegistroInvalido("item de ficha sin 'id'")
+        if not isinstance(item.get("criterios"), list):
+            raise ErrorRegistroInvalido(f"item {item.get('id')}: sin lista 'criterios'")
+    return ficha
+
+
+def _ficheros_modificados(raiz):
+    """Ficheros modificados o nuevos respecto de HEAD (git status --porcelain)."""
+    try:
+        resultado = subprocess.run(["git", "status", "--porcelain"], cwd=raiz,
+                                   capture_output=True, text=True, check=True)
+    except Exception:
+        return []
+    return [linea[3:].strip() for linea in resultado.stdout.splitlines()
+            if linea[3:].strip()]
+
+
+def _contexto_de_regla(regla, ficha, raiz, evidencias, modificados):
+    """(objetivo, contexto) de una regla de puerta segun su validador."""
+    params = regla.get("params") or {}
+    nombre = regla.get("validador")
+    if nombre == "trazabilidad_registro" and params.get("rol") in ("spec", "plan"):
+        clave = "espec" if params.get("rol") == "spec" else "plan"
+        with open(os.path.join(raiz, str(ficha.get(clave) or "")), "r", encoding="utf-8") as m:
+            return m.read(), {"ficha": ficha}
+    if nombre == "trazabilidad_registro":  # rol veredictos (dict cargado)
+        ruta = os.path.join(raiz, str(ficha.get("veredictos") or ""))
+        return _cargar_yaml(ruta), {"ficha": ficha}
+    if nombre == "ejecucion_criterios":
+        return None, {"ficha": ficha, "raiz": raiz}
+    if nombre == "calidad_estatica":
+        return None, {"raiz": raiz}
+    if nombre == "perimetro_grafo":
+        return None, {"grafo": ficha.get("grafo") or [], "modificados": modificados}
+    if nombre == "evidencia_requerida":
+        return None, {"evidencias": evidencias or {}}
+    raise ValueError(f"regla de puerta sin contexto conocido: {regla.get('id')}")
+
+
+def _puerta_ficha(reglas, ruta_ficha, hash_ficha, raiz, evidencias, fase):
+    """Puerta de la skill (v1.9): ejecuta GH-12..GH-19 en orden canonico contra
+    la ficha congelada. fase 'pre' = Gauntlet por elemento (muestra cada criterio
+    ejecutado); fase 'final' = puerta de empaquetado con el contraste final
+    mecanico (GH-16). Fail-closed: bloqueo en cualquier VIOLACION o ERROR."""
+    ficha = _cargar_ficha(ruta_ficha, hash_ficha)
+    por_id = {regla.get("id"): regla for regla in reglas}
+    faltantes = [ident for ident in ORDEN_PUERTA[fase] if ident not in por_id]
+    if faltantes:
+        print("GUARDRAILS [ERROR_TECNICO] el registro no contiene reglas de puerta: "
+              + ", ".join(faltantes))
+        return 2
+    modificados = _ficheros_modificados(raiz)
+    hay_bloqueo = False
+    for ident in ORDEN_PUERTA[fase]:
+        regla = por_id[ident]
+        try:
+            objetivo, contexto = _contexto_de_regla(regla, ficha, raiz, evidencias, modificados)
+        except Exception as exc:
+            print(f"GUARDRAILS [ERROR_TECNICO] contexto de {ident}: "
+                  f"{type(exc).__name__}: {exc}")
+            return 2
+        veredicto = validar(regla, objetivo, contexto)
+        if veredicto.estado == OK:
+            print(f"{veredicto.regla_id} [{veredicto.estado}] {veredicto.mensaje}")
+            if regla.get("validador") == "ejecucion_criterios" and fase == "pre":
+                prefijos = (regla.get("params") or {}).get("comandos_permitidos") or []
+                for resultado in ejecutar_todos_los_criterios(ficha, raiz, prefijos):
+                    estado = "OK" if resultado["ok"] else "FALLO"
+                    print(f"  {resultado['id']} [{estado}] {resultado['tipo']} "
+                          f"{resultado['detalle']}")
+            continue
+        print(f"{veredicto.regla_id} [{veredicto.estado}] {veredicto.mensaje} "
+              f"Remediación: {veredicto.remediacion}")
+        if veredicto.estado != OK:
+            hay_bloqueo = True
+    return 2 if hay_bloqueo else 0
+
+
 # ------------------------------------------------------------------- el motor
 
 def validar(regla, objetivo, contexto=None):
@@ -264,12 +367,23 @@ def _registrar_auditoria(ruta_rules, veredicto):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Motor unico de guardrails (v1.8)")
+    parser = argparse.ArgumentParser(description="Motor unico de guardrails (v1.9)")
     parser.add_argument("--rules", required=True, help="ruta del registro conciliado rules.yaml")
     parser.add_argument("--staged", action="store_true",
                         help="valida los ficheros staged de git (pre-commit)")
     parser.add_argument("--hash-esperado", default=None,
                         help="SHA256 esperado del registro (E2, integridad)")
+    parser.add_argument("--ficha", default=None,
+                        help="ficha de conciliacion congelada (puerta v1.9)")
+    parser.add_argument("--hash-ficha", default=None,
+                        help="SHA256 esperado de la ficha congelada (E2 de la ficha)")
+    parser.add_argument("--fase", default="pre", choices=["pre", "final"],
+                        help="fase de la puerta: pre (Gauntlet por elemento) o "
+                             "final (puerta de empaquetado)")
+    parser.add_argument("--evidencias", default=None,
+                        help="fichero de evidencias mecanicas (p. ej. critico_subagente)")
+    parser.add_argument("--raiz", default=None,
+                        help="raiz del repo (predeterminada: padre de la carpeta del registro)")
     args = parser.parse_args(argv)
     if args.hash_esperado and not verificar_hash_registro(args.rules, args.hash_esperado):
         print("GUARDRAILS [ERROR_TECNICO] el hash del registro no coincide (E2): registro alterado")
@@ -282,6 +396,21 @@ def main(argv=None):
     except OSError as exc:
         print(f"GUARDRAILS [ERROR_TECNICO] no se pudo leer el registro: {exc}")
         return 2
+    if args.ficha:
+        if args.fase == "final" and not args.evidencias:
+            print("GUARDRAILS [ERROR_TECNICO] --fase final exige --evidencias (fail-closed)")
+            return 2
+        raiz = args.raiz or os.path.join(os.path.dirname(os.path.abspath(args.rules)), "..")
+        evidencias = _cargar_yaml(args.evidencias).get("evidencias") if args.evidencias else None
+        try:
+            return _puerta_ficha(reglas, args.ficha, args.hash_ficha,
+                                 os.path.abspath(raiz), evidencias, args.fase)
+        except ErrorRegistroInvalido as exc:
+            print(f"GUARDRAILS [ERROR_TECNICO] ficha invalida: {exc}")
+            return 2
+        except OSError as exc:
+            print(f"GUARDRAILS [ERROR_TECNICO] no se pudo leer la ficha: {exc}")
+            return 2
     hay_bloqueo = False
     for regla, objetivo, contexto in _preparar_objetivos(reglas, _ficheros_staged()) if args.staged else []:
         veredicto = validar(regla, objetivo, contexto)

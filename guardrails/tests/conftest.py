@@ -15,7 +15,8 @@ if CARPETA_GUARDRAILS not in sys.path:
 import pytest  # noqa: E402
 
 RUTA_RULES = os.path.join(CARPETA_GUARDRAILS, "rules.yaml")
-IDS_GH = [f"GH-{numero:02d}" for numero in range(1, 12)]
+IDS_GH = [f"GH-{numero:02d}" for numero in range(1, 20)]
+RUTA_RAIZ = os.path.dirname(CARPETA_GUARDRAILS)  # raiz del meta-proyecto estrategia
 
 
 @pytest.fixture
@@ -26,7 +27,7 @@ def ruta_rules():
 
 @pytest.fixture
 def registro(ruta_rules):
-    """Las 11 reglas del registro real, cargadas por el motor."""
+    """Las 19 reglas del registro real, cargadas por el motor."""
     import engine
     return engine.cargar_registro(ruta_rules)
 
@@ -40,3 +41,20 @@ def regla_por_id(registro):
                 return regla
         raise AssertionError(f"regla {regla_id} ausente en el registro")
     return _buscar
+
+
+@pytest.fixture
+def ruta_raiz():
+    """Raiz del meta-proyecto (para reglas de puerta que la exigen, GH-18)."""
+    return RUTA_RAIZ
+
+
+FICHA_SINTETICA = {
+    "items": [
+        {"id": "C-99",
+         "decision": "item sintetico de prueba",
+         "criterios": [
+             {"tipo": "presencia", "objetivo": "x.txt", "patron": "hola", "esperado": 1},
+         ]},
+    ]
+}

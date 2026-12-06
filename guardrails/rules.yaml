@@ -2,8 +2,8 @@
 # motor al cargar (E2, --hash-esperado); toda regla DEBE llevar cable de rechazo completo
 # {accion, mensaje, remediacion} (E3); ninguna accion puede ser preguntar al Director (E4):
 # las unicas acciones validas son "bloquear" (exit 2) y "duda" (permitir + registrar en
-# audit.log). Version del registro: 1.8.
-version: "1.8"
+# audit.log). Version del registro: 1.9.
+version: "1.9"
 
 reglas:
   - id: GH-01
@@ -153,3 +153,108 @@ reglas:
       accion: duda
       mensaje: "NH25 (GH-11) en duda: posible dato sintetico"
       remediacion: "usa datos reales del proyecto o declara la sintetica como tal en el worklog"
+
+  - id: GH-12
+    nh: "sin NH directa (conciliacion v1.9.0, P2)"
+    descripcion: "trazabilidad C-E: toda tarea conciliada (C-XX) y cada subelemento (C-XX.k) de la ficha congelada citados en la especificacion"
+    clase: determinista
+    validador: trazabilidad_registro
+    params:
+      rol: spec
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-12 (trazabilidad C-E) fallida: la especificacion omite items o criterios de la ficha conciliada"
+      remediacion: "cada id C-XX y C-XX.k de la ficha congelada debe aparecer citado en la especificacion"
+
+  - id: GH-13
+    nh: "sin NH directa (conciliacion v1.9.0, P3)"
+    descripcion: "trazabilidad E-P: todo criterio (C-XX.k) de la spec citado en ALGUNA fase del plan, sin exigir linealidad"
+    clase: determinista
+    validador: trazabilidad_registro
+    params:
+      rol: plan
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-13 (trazabilidad E-P) fallida: el plan omite criterios de la especificacion"
+      remediacion: "asigna cada criterio C-XX.k a alguna fase del plan (cobertura completa, no lineal)"
+
+  - id: GH-14
+    nh: "sin NH directa (conciliacion v1.9.0, P4)"
+    descripcion: "trazabilidad P-I: todo criterio (C-XX.k) con veredicto OK en el veredicto del Gauntlet"
+    clase: determinista
+    validador: trazabilidad_registro
+    params:
+      rol: veredictos
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-14 (trazabilidad P-I) fallida: hay criterios sin veredicto OK"
+      remediacion: "el veredicto del Gauntlet debe cubrir cada C-XX.k con estado OK y evidencia"
+
+  - id: GH-15
+    nh: "sin NH directa (conciliacion v1.9.0, P5)"
+    descripcion: "Gauntlet desde la ficha congelada: se ejecutan TODOS los criterios del catalogo cerrado (presencia | ausencia | test_existente | inventario), no sentencias elegidas por el agente"
+    clase: determinista
+    validador: ejecucion_criterios
+    params:
+      alcance: gauntlet
+      comandos_permitidos:
+        - "python3 -m pytest"
+        - "python3 guardrails/engine.py"
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-15 (Gauntlet desde C) fallida: hay criterios conciliados no ejecutados o en fallo"
+      remediacion: "ejecuta todos los criterios de la ficha congelada con la puerta --ficha --fase pre"
+
+  - id: GH-16
+    nh: "sin NH directa (conciliacion v1.9.0, P6)"
+    descripcion: "contraste final mecanico: la puerta de empaquetado ejecuta el contraste completo ficha-codigo (presencia | ausencia | test_existente | inventario); no hay zip si no da verde"
+    clase: determinista
+    validador: ejecucion_criterios
+    params:
+      alcance: contraste
+      comandos_permitidos:
+        - "python3 -m pytest"
+        - "python3 guardrails/engine.py"
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-16 (contraste final) fallida: el contraste ficha-codigo no da verde mecanico"
+      remediacion: "pasa la puerta --ficha --fase final en verde antes de empaquetar"
+
+  - id: GH-17
+    nh: "sin NH directa (conciliacion v1.9.0, P9)"
+    descripcion: "Critico subagente independiente: no se acepta autoveredicto; la evidencia lleva origen subagente y veredicto"
+    clase: determinista
+    validador: evidencia_requerida
+    params:
+      evidencias_requeridas: ["critico_subagente"]
+      campos_requeridos:
+        critico_subagente: ["subagente", "veredicto"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-17 (Critico subagente) sin evidencia: no se acepta autoveredicto del agente"
+      remediacion: "lanza el subagente Critico independiente y asienta su veredicto con origen en evidencias"
+
+  - id: GH-18
+    nh: "sin NH directa (conciliacion v1.9.0, P5)"
+    descripcion: "calidad estatica mecanica: NH, buenas practicas, OOP y modularizacion por umbrales conciliados (analisis AST)"
+    clase: determinista
+    validador: calidad_estatica
+    params:
+      rutas: ["guardrails/engine.py", "guardrails/validators.py"]
+      umbrales: {max_lineas_funcion: 60, max_parametros: 7, max_decisiones_funcion: 20, max_lineas_modulo: 520}
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-18 (calidad estatica) fallida: codigo fuera de los umbrales conciliados"
+      remediacion: "refactoriza en funciones atomicas y granulares dentro de los umbrales"
+
+  - id: GH-19
+    nh: "sin NH directa (conciliacion v1.9.0, P4)"
+    descripcion: "perimetro del grafo quirurgico: los ficheros modificados reales quedan dentro del grafo declarado en la ficha congelada"
+    clase: determinista
+    validador: perimetro_grafo
+    params:
+      excluidos: ["download/", "upload/"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-19 (perimetro del grafo) fallida: se toco fuera del grafo declarado"
+      remediacion: "revierte lo tocado fuera del grafo o re-concilia el grafo con el Director (C1)"

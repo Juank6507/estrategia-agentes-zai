@@ -1,0 +1,16 @@
+# EVIDENCIAS MECANICAS DEL CICLO -- estrategia v1.9.0 (consumidas por la puerta --fase final)
+version_evidencias: "1.0"
+proyecto: estrategia
+ciclo: "1.9.0"
+evidencias:
+  critico_subagente:
+    presente: true
+    fuente: "Task subagente verificador independiente agent-f4a7437f-1b71-492e-901b-57078b85dad6 (trace 1a24d092e37cb841)"
+    subagente: "critico-independiente-v1.9.0 (sin permisos de escritura)"
+    veredicto: "sin items_fallados (28/28 criterios OK)"
+  tests_dos_entornos:
+    presente: true
+    fuente: "pytest sandbox 88/88 exit 0; mitad Windows viaja en las sentencias de la entrega (patron v1.5+)"
+  contraste_workspace_limpio:
+    presente: true
+    fuente: "GH-19 perimetro del grafo VERDE (20 modificados, 0 fuera del grafo)"

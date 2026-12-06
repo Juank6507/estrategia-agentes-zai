@@ -1,0 +1,187 @@
+# FICHA DE CONCILIACION CONGELADA -- estrategia v1.9.0 (meta-proyecto)
+# Sede canonica: guardrails/registros/registro_conciliacion_<proyecto>_<ciclo>.yaml (L015).
+# Conciliacion punto por punto CERRADA por el Director (S121: P0-P12 verbatim, trace
+#   1a24cfb951b14a15; S122: cierre P1 + P7/P8 absorbidos en P4/P5, trace 1a24d092e37cb841).
+# Congelada: 2026-12-05. La firma SHA256 del fichero CONGELADO la asienta la especificacion
+#   v1.9.0 (C-01.2) y el motor la verifica al cargar (--hash-ficha, fail-closed E1/E2).
+# Gramatica cerrada (P7/P8 absorbidos en P4/P5): los criterios SOLO pueden ser de 4 tipos
+#   fijos (presencia | ausencia | test_existente | inventario), interpretados por la clase
+#   Python del motor; NINGUN comando shell libre. Fuera del catalogo -> ficha rechazada.
+version_ficha: "1.0"
+proyecto: estrategia
+ciclo: "1.9.0"
+congelada: "2026-12-05"
+espec: "meta/spec_estrategia_v1.9.0.md"
+plan: "meta/plan_estrategia_v1.9.0.md"
+veredictos: "guardrails/registros/veredicto_gauntlet_estrategia_v1.9.0.yaml"
+evidencias: "guardrails/registros/evidencias_estrategia_v1.9.0.yaml"
+grafo:
+  - "MANIFIESTO_ENTREGA.txt"
+  - "agent-context/dcepi.md"
+  - "agent-context/herramientas.md"
+  - "guardrails/registros"
+  - "guardrails/README.md"
+  - "guardrails/engine.py"
+  - "guardrails/rules.yaml"
+  - "guardrails/validators.py"
+  - "guardrails/registros/registro_conciliacion_estrategia_v1.9.0.yaml"
+  - "guardrails/registros/veredicto_gauntlet_estrategia_v1.9.0.yaml"
+  - "guardrails/registros/evidencias_estrategia_v1.9.0.yaml"
+  - "guardrails/tests/conftest.py"
+  - "guardrails/tests/test_engine.py"
+  - "guardrails/tests/test_reglas_parametrizado.py"
+  - "guardrails/tests/test_trazabilidad_registro.py"
+  - "guardrails/tests/test_ejecucion_criterios.py"
+  - "guardrails/tests/test_calidad_estatica.py"
+  - "guardrails/tests/test_perimetro_grafo.py"
+  - "meta/historial_versiones.md"
+  - "meta/plan_estrategia_v1.9.0.md"
+  - "meta/spec_estrategia_v1.9.0.md"
+  - "worklog_EP.backup.md"
+  - "worklog_EP.md"
+items:
+  - id: C-00
+    decision: "Premisa: la estrategia automatiza la implementacion de proyectos alrededor del metodo DCEPI y convierte en skill el ciclo CEPIC (Conciliacion-Especificacion-Plan-Implementacion-Contraste) mediante hooks mecanicos estructurados por una clase en codigo Python; nada que deba garantizarse queda en manos de la valoracion del agente (P0, conciliado)."
+    criterios:
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v1.9.0.md"
+        patron: "CEPIC"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "trazabilidad_registro"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "ejecucion_criterios"
+        esperado: 1
+  - id: C-01
+    decision: "Ficha de conciliacion legible por maquina por proyecto y ciclo: el agente, una vez conciliado cada punto, PROPONE al Director la forma de comprobarse ese punto; el Director la congela y firma con SHA256; el motor verifica la firma al cargar y no arranca si el fichero cambio despues de congelado (P1, conciliado con firma)."
+    criterios:
+      - tipo: inventario
+        ruta: "guardrails/registros/registro_conciliacion_estrategia_v1.9.0.yaml"
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v1.9.0.md"
+        patron: "firma"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/engine.py"
+        patron: "hash_ficha"
+        esperado: 1
+  - id: C-02
+    decision: "Trazabilidad C→E: hook mecanico garantiza que cada tarea conciliada se convirtio en spec y se barren cada uno de los subelementos de la spec para cada tarea conciliada (P2)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-12"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v1.9.0.md"
+        patron: "C-02"
+        esperado: 1
+  - id: C-03
+    decision: "Trazabilidad E→P: hook mecanico garantiza que todo criterio de la spec esta en ALGUNA fase del plan, sin exigir linealidad; el plan responde a partes especificas que no siempre estan en el mismo lugar (P3)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-13"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/plan_estrategia_v1.9.0.md"
+        patron: "C-03"
+        esperado: 1
+  - id: C-04
+    decision: "Trazabilidad P→I e intervencion quirurgica: cada fase del plan se procesa y hook garantiza que todos los puntos conciliados fueron implementados, se corresponden con el codigo generado y pasan los tests que los validan; la implementacion declara grafo secuencial ANTES de intervenir cada modulo y garantiza no romper nunca el codigo existente (perimetro mas regresion); el grafo es baremo del Gauntlet (P4)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-14"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "perimetro_grafo"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/plan_estrategia_v1.9.0.md"
+        patron: "grafo"
+        esperado: 1
+  - id: C-05
+    decision: "Gauntlet nacido en la Conciliacion: se ejecuta la comprobacion de cada elemento conciliado propuesta por el agente y aprobada por el Director (ficha congelada), no sentencias elegidas por el agente en vuelo (P5)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-15"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-06
+    decision: "Contraste final mecanico: la puerta de empaquetado ejecuta el contraste completo ficha↔codigo (cubierto en P4 y P5); no hay zip si el contraste no da verde por si mismo (P6)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-16"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/engine.py"
+        patron: "fase final"
+        esperado: 1
+  - id: C-07
+    decision: "Catalogo cerrado de criterios (P7 barrido de presencia y P8 seguridad, absorbidos en P4/P5): presencia, ausencia, test_existente e inventario; el motor los interpreta con operaciones conocidas y seguras; la ficha con criterios fuera del catalogo se rechaza entera; el barrido de ausencia se demuestra con el barrido permanente del metodo."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "presencia"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "preguntar_director"
+        esperado: 0
+      - tipo: test_existente
+        comando: "python3 guardrails/engine.py --rules guardrails/rules.yaml --staged"
+        esperado: "exit_0"
+  - id: C-08
+    decision: "Gauntlet de calidad: ademas de lo conciliado, garantiza los NH vigentes, las buenas practicas de programacion, la OOP y la modularizacion, con codigo atomico y granular que permita deteccion rapida, via analisis estatico mecanico con umbrales conciliados (P5)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-18"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "calidad_estatica"
+        esperado: 1
+  - id: C-09
+    decision: "El agente deja de ejercer de Critico (motivo del Director: consumo de contexto): el Critico es un subagente independiente; no se acepta autoveredicto y su evidencia lleva origen subagente (P9)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-17"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "SUBAGENTE INDEPENDIENTE"
+        esperado: 1
+      - tipo: inventario
+        ruta: "guardrails/registros/veredicto_gauntlet_estrategia_v1.9.0.yaml"
+  - id: C-10
+    decision: "Cada proyecto lleva su propia ficha con sus invariantes (como el D7 de contexto_zai); los mismos hooks la vigilan por proyecto (P10)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/README.md"
+        patron: "por proyecto"
+        esperado: 1
+  - id: C-11
+    decision: "Exencion: los parches menores y tareas ya conciliadas con orden completa del Director no cambian la version y quedan exentos de la ficha; si un elemento conciliado estaba mal conciliado, especificado o planificado, se corrige el eslabon fallido y se vuelve a implementar lanzando nuevamente la skill (P11)."
+    criterios:
+      - tipo: presencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "exento"
+        esperado: 1
+  - id: C-12
+    decision: "Esta evolucion es la estrategia v1.9.0: salto menor que anade validador nuevo y artefacto nuevo de metodo (P12); la v1.8.2 ya ocupada por la remision del daemon (S119)."
+    criterios:
+      - tipo: presencia
+        objetivo: "meta/historial_versiones.md"
+        patron: "v1.9.0"
+        esperado: 1

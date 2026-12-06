@@ -15,8 +15,10 @@ Semantica de veredictos (spec v1.8, E1):
   - ERROR_TECNICO cualquier excepcion interna -> bloqueo fail-closed; el motor
                   lo produce, los validadores solo deben devolver Veredicto.
 """
+import ast
 import os
 import re
+import subprocess
 from dataclasses import dataclass
 
 OK = "OK"
@@ -195,3 +197,196 @@ def patron_advertencia(regla, objetivo, contexto=None):
     if hallados:
         return _con_rechazo(regla, DUDA, "(patron(es): " + "; ".join(hallados) + ")")
     return _aprobado(regla, "sin patrones de advertencia")
+
+
+# --------------------------------------------------- v1.9: ficha y trazabilidad
+
+def _ids_de_ficha(ficha):
+    """Ids de la ficha congelada: (ids de items C-XX, ids de criterios C-XX.k)
+    con k = 1..n en el orden declarado de cada item (mismo numerado que la
+    puerta y el veredicto del Critico)."""
+    ids_items, ids_criterios = [], []
+    for item in ficha.get("items") or []:
+        item_id = str(item.get("id") or "")
+        ids_items.append(item_id)
+        for k, _criterio in enumerate(item.get("criterios") or [], start=1):
+            ids_criterios.append(f"{item_id}.{k}")
+    return ids_items, ids_criterios
+
+
+def trazabilidad_registro(regla, objetivo, contexto=None):
+    """Trazabilidad C→E→P→I de la ficha congelada (v1.9, params['rol']):
+    - 'spec': el texto del documento objetivo debe citar TODOS los ids C-XX
+      y C-XX.k (conciliacion -> especificacion, GH-12).
+    - 'plan': el texto debe citar TODOS los C-XX.k en ALGUNA fase, sin exigir
+      linealidad (especificacion -> plan, GH-13).
+    - 'veredictos': el objetivo es el veredicto del Critico YA CARGADO (dict con
+      'items' -> [{id, estado, ...}]); todo C-XX.k debe tener estado 'OK' (GH-14).
+    El contexto trae {'ficha': ficha congelada cargada por el motor}."""
+    params = regla.get("params") or {}
+    contexto = contexto or {}
+    ficha = contexto.get("ficha")
+    if not isinstance(ficha, dict):
+        raise ValueError("trazabilidad_registro exige contexto {'ficha': dict}")
+    ids_items, ids_criterios = _ids_de_ficha(ficha)
+    rol = str(params.get("rol") or "")
+    if rol in ("spec", "plan"):
+        esperados = ids_items + ids_criterios if rol == "spec" else ids_criterios
+        texto = str(objetivo or "")
+        ausentes = [ident for ident in esperados if ident not in texto]
+        if ausentes:
+            return _con_rechazo(regla, VIOLACION, "(sin citar: " + _resumir(ausentes) + ")")
+        return _aprobado(regla, f"citacion completa ({len(esperados)} ids, rol {rol})")
+    if rol == "veredictos":
+        items = objetivo.get("items") if isinstance(objetivo, dict) else None
+        estados = {}
+        if isinstance(items, list):
+            for entrada in items:
+                if isinstance(entrada, dict) and entrada.get("id"):
+                    estados[str(entrada["id"])] = str(entrada.get("estado") or "")
+        fallados = [f"{ident}={estados.get(ident) or 'SIN VEREDICTO'}"
+                    for ident in ids_criterios if estados.get(ident) != "OK"]
+        if fallados:
+            return _con_rechazo(regla, VIOLACION,
+                                "(criterios sin veredicto OK: " + _resumir(fallados) + ")")
+        return _aprobado(regla, f"veredicto completo ({len(ids_criterios)} criterios OK)")
+    raise ValueError("trazabilidad_registro exige params 'rol' en {spec, plan, veredictos}")
+
+
+def _ejecutar_criterio(criterio, raiz, prefijos):
+    """Ejecuta UN criterio del catalogo cerrado; devuelve (ok, detalle).
+    Nada se ejecuta como shell libre: test_existente SOLO corre si su prefijo
+    esta en params['comandos_permitidos'] de la regla (P8, fail-closed)."""
+    tipo = str(criterio.get("tipo") or "")
+    if tipo in ("presencia", "ausencia"):
+        ruta = os.path.join(raiz, str(criterio.get("objetivo") or ""))
+        with open(ruta, "r", encoding="utf-8") as manejador:
+            contenido = manejador.read()
+        por_defecto = 1 if tipo == "presencia" else 0
+        esperado = int(criterio.get("esperado") if criterio.get("esperado") is not None else por_defecto)
+        hallados = len(re.findall(str(criterio.get("patron") or ""), contenido))
+        if tipo == "presencia":
+            return hallados >= esperado, f"hallados={hallados} >= {esperado}"
+        return hallados == esperado, f"hallados={hallados} == {esperado}"
+    if tipo == "inventario":
+        ruta = os.path.join(raiz, str(criterio.get("ruta") or ""))
+        existe = os.path.exists(ruta)
+        return existe, "existe" if existe else "ausente"
+    if tipo == "test_existente":
+        comando = str(criterio.get("comando") or "").strip()
+        autorizado = any(comando.startswith(str(p)) for p in prefijos)
+        if not autorizado:
+            return False, f"comando fuera del catalogo autorizado: {comando!r}"
+        resultado = subprocess.run(comando.split(), cwd=raiz, capture_output=True,
+                                   text=True, timeout=600)
+        return resultado.returncode == 0, f"exit={resultado.returncode}"
+    raise ValueError(f"tipo de criterio fuera del catalogo cerrado: {tipo!r}")
+
+
+def ejecutar_todos_los_criterios(ficha, raiz, prefijos):
+    """Ejecuta TODOS los criterios de la ficha congelada y devuelve la lista de
+    resultados [{id, tipo, ok, detalle}] (utilidad de la puerta; sin veredicto)."""
+    resultados = []
+    for item in ficha.get("items") or []:
+        for k, criterio in enumerate(item.get("criterios") or [], start=1):
+            ident = f"{item.get('id')}.{k}"
+            try:
+                ok, detalle = _ejecutar_criterio(criterio, str(raiz), prefijos or [])
+            except Exception as exc:
+                ok, detalle = False, f"error: {type(exc).__name__}: {exc}"
+            resultados.append({"id": ident, "tipo": str(criterio.get("tipo") or ""),
+                               "ok": bool(ok), "detalle": detalle})
+    return resultados
+
+
+def ejecucion_criterios(regla, objetivo, contexto=None):
+    """Gauntlet nacido en la Conciliacion (v1.9): ejecuta TODOS los criterios de
+    la ficha congelada (presencia | ausencia | test_existente | inventario) y
+    bloquea si alguno falla; un criterio fuera del catalogo o un comando sin
+    prefijo autorizado -> violacion (fail-closed). El contexto trae {'ficha':
+    ficha congelada, 'raiz': raiz del repo}; params['comandos_permitidos'] fija
+    los prefijos de comando autorizados y params['alcance'] rotula (gauntlet /
+    contraste)."""
+    params = regla.get("params") or {}
+    contexto = contexto or {}
+    ficha, raiz = contexto.get("ficha"), contexto.get("raiz")
+    if not isinstance(ficha, dict) or not raiz:
+        raise ValueError("ejecucion_criterios exige contexto {'ficha': dict, 'raiz': ruta}")
+    resultados = ejecutar_todos_los_criterios(ficha, raiz, params.get("comandos_permitidos") or [])
+    fallados = [f"{r['id']} ({r['detalle']})" for r in resultados if not r["ok"]]
+    if fallados:
+        return _con_rechazo(regla, VIOLACION,
+                            f"({len(fallados)} de {len(resultados)} criterios fallan: "
+                            + _resumir(fallados) + ")")
+    return _aprobado(regla,
+                     f"{len(resultados)} criterios ejecutados desde la ficha congelada "
+                     f"(alcance {params.get('alcance')})")
+
+
+def _excesos_de_funcion(nodo, relativa, umbrales):
+    """Excesos de umbral de una funcion AST: renglones, parametros y decisiones."""
+    excesos = []
+    renglones = nodo.end_lineno - nodo.lineno + 1
+    if renglones > int(umbrales.get("max_lineas_funcion", 10 ** 9)):
+        excesos.append(f"{relativa}:{nodo.lineno} {nodo.name}: {renglones} renglones")
+    argumentos = (len(nodo.args.posonlyargs + nodo.args.args + nodo.args.kwonlyargs)
+                  + (1 if nodo.args.vararg else 0) + (1 if nodo.args.kwarg else 0))
+    if argumentos > int(umbrales.get("max_parametros", 10 ** 9)):
+        excesos.append(f"{relativa}:{nodo.lineno} {nodo.name}: {argumentos} parametros")
+    decisiones = sum(1 for sub in ast.walk(nodo)
+                     if isinstance(sub, (ast.If, ast.For, ast.While, ast.IfExp,
+                                         ast.ExceptHandler, ast.BoolOp)))
+    if decisiones > int(umbrales.get("max_decisiones_funcion", 10 ** 9)):
+        excesos.append(f"{relativa}:{nodo.lineno} {nodo.name}: {decisiones} decisiones")
+    return excesos
+
+
+def calidad_estatica(regla, objetivo, contexto=None):
+    """Calidad estatica mecanica (v1.9): analisis AST de los ficheros Python de
+    params['rutas'] (relativas a contexto['raiz']) contra params['umbrales']
+    (max_lineas_funcion, max_parametros, max_decisiones_funcion,
+    max_lineas_modulo). La calidad se garantiza por UMBRAL conciliado, no por
+    valoracion del agente (P5: NH, buenas practicas, OOP, modularizacion,
+    atomicidad -> deteccion rapida)."""
+    params = regla.get("params") or {}
+    contexto = contexto or {}
+    raiz, umbrales = contexto.get("raiz"), params.get("umbrales") or {}
+    if not raiz or not params.get("rutas"):
+        raise ValueError("calidad_estatica exige params 'rutas' y contexto {'raiz': ruta}")
+    excesos = []
+    for relativa in params["rutas"]:
+        ruta = os.path.join(str(raiz), str(relativa))
+        with open(ruta, "r", encoding="utf-8") as manejador:
+            arbol = ast.parse(manejador.read())
+        renglones_modulo = arbol.body[-1].end_lineno if arbol.body else 0
+        if renglones_modulo > int(umbrales.get("max_lineas_modulo", 10 ** 9)):
+            excesos.append(f"{relativa}: modulo de {renglones_modulo} renglones")
+        for nodo in ast.walk(arbol):
+            if isinstance(nodo, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                excesos += _excesos_de_funcion(nodo, relativa, umbrales)
+    if excesos:
+        return _con_rechazo(regla, VIOLACION, "(" + "; ".join(excesos[:8]) + ")")
+    return _aprobado(regla, f"calidad estatica dentro de umbrales ({len(params['rutas'])} modulos)")
+
+
+def perimetro_grafo(regla, objetivo, contexto=None):
+    """Perimetro del grafo quirurgico (v1.9, P4): los ficheros modificados
+    reales (contexto['modificados'], p. ej. desde git status --porcelain) deben
+    quedar DENTRO del grafo declarado en la ficha congelada
+    (contexto['grafo']); params['excluidos'] lista prefijos de canal excluidos
+    (p. ej. download/, upload/). Fuera del grafo -> violacion: la intervencion
+    quirurgica no toca nada fuera del grafo declarado."""
+    params = regla.get("params") or {}
+    contexto = contexto or {}
+    grafo = {str(r).replace("\\", "/").strip("/") for r in contexto.get("grafo") or []}
+    modificados = [str(m).replace("\\", "/").strip("/")
+                   for m in contexto.get("modificados") or []]
+    excluidos = [str(e).strip("/") for e in params.get("excluidos") or []]
+    if not grafo or "modificados" not in contexto:
+        raise ValueError("perimetro_grafo exige contexto {'grafo': [...], 'modificados': [...]}")
+    fuera = [ruta for ruta in modificados
+             if not any(ruta == exc or ruta.startswith(exc + "/") for exc in excluidos)
+             and ruta not in grafo]
+    if fuera:
+        return _con_rechazo(regla, VIOLACION, "(fuera del grafo: " + _resumir(fuera) + ")")
+    return _aprobado(regla, f"perimetro del grafo respetado ({len(modificados)} modificados)")

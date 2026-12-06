@@ -6,6 +6,7 @@ import pytest
 
 import engine
 import validators
+from conftest import FICHA_SINTETICA
 
 CASOS_MINIMOS = {
     "GH-01": ("git status", None),
@@ -21,6 +22,17 @@ CASOS_MINIMOS = {
     "GH-09": ("cambio quirurgico de una linea", None),
     "GH-10": ("valor leido de config externa con ruta relativa", None),
     "GH-11": ("datos reales del repositorio del proyecto", None),
+    "GH-12": ("cita C-99 y C-99.1", {"ficha": FICHA_SINTETICA}),
+    "GH-13": ("fase con C-99.1", {"ficha": FICHA_SINTETICA}),
+    "GH-14": ({"items": [{"id": "C-99.1", "estado": "OK"}]}, {"ficha": FICHA_SINTETICA}),
+    "GH-15": (None, {"ficha": FICHA_SINTETICA, "raiz": "RAIZ_TMP"}),
+    "GH-16": (None, {"ficha": FICHA_SINTETICA, "raiz": "RAIZ_TMP"}),
+    "GH-17": (None, {"evidencias": {"critico_subagente": {"presente": True,
+                                                          "fuente": "subagente",
+                                                          "subagente": "verificador",
+                                                          "veredicto": "sin items_fallados"}}}),
+    "GH-18": (None, {"raiz": "RAIZ_RAIZ"}),
+    "GH-19": (None, {"grafo": ["a.py"], "modificados": ["a.py"]}),
 }
 
 
@@ -33,14 +45,22 @@ def _caso_gh04(regla_por_id, tmp_path):
     return protegido.name, contexto
 
 
-@pytest.mark.parametrize("regla_id", [f"GH-{numero:02d}" for numero in range(1, 12)])
-def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path):
+@pytest.mark.parametrize("regla_id", [f"GH-{numero:02d}" for numero in range(1, 20)])
+def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, ruta_raiz):
     regla = regla_por_id(regla_id)
     # el despacho no lanza KeyError: el validador declarado existe en validators.py
     assert callable(getattr(validators, regla["validador"], None)), regla_id
     assert regla["validador"] in engine.VALIDADORES, regla_id
     if regla_id == "GH-04":
         objetivo, contexto = _caso_gh04(regla_por_id, tmp_path)
+    elif regla_id in ("GH-15", "GH-16"):
+        # el criterio sintetico es de inventario contra la raiz temporal
+        (tmp_path / "x.txt").write_text("hola", encoding="utf-8")
+        ficha = {"items": [{"id": "C-99", "criterios":
+                            [{"tipo": "inventario", "ruta": "x.txt"}]}]}
+        objetivo, contexto = None, {"ficha": ficha, "raiz": str(tmp_path)}
+    elif regla_id == "GH-18":
+        objetivo, contexto = None, {"raiz": ruta_raiz}
     else:
         objetivo, contexto = CASOS_MINIMOS[regla_id]
     veredicto = engine.validar(regla, objetivo, contexto)
