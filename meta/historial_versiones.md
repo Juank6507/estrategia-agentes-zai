@@ -1,5 +1,25 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v2.0 (2026-12-26)
+
+### Motivacion
+Informe del agente CZAI v2.0 (guardrails del despertar) + respuesta CZAI (14 solicitudes SOL-01..14) endosados por el Director: la estrategia v1.9.0 no conoce el despertar mecanizado de proyectos (registro _encendido.json del script de arranque), el operativo llega sin guardrails, la plantilla del subagente contradice P9/GH-17 y el entorno del agente pierde herramientas instaladas (precedente real S133: pwsh perdido por reinicio del sandbox, demo -Prueba VERDE). Conciliacion cerrada punto por punto por el Director: S131 (propuesta EP en 4 movimientos), S132 (veredictos M1/M2+3er momento/M3), S133 (aclaracion M4: el EP no puede hacer la actualizacion real en GitHub; ultima palabra = sentencia de actualizacion en su entorno; version 2.0 adjudicada en lugar de v1.10.0), S134 (C-08 leccion pwsh), S135 (veredicto de lado: la verificacion vive en el MOTOR de la estrategia). Ficha v2.0 congelada: 9 items C-00..C-08, 54 criterios del catalogo cerrado, firma SHA256 a080ed006a998060d953a76a8aeef7cf568afd7ecc4449403f30e7f5710c9e9c.
+
+### Novedades
+1. **GH-20 guardian del despertar (C-01/SOL-01) + validador registro_encendido:** rules.yaml v2.0 con la regla y validators.py con el validador que lee el registro _encendido.json del proyecto (contrato = codigo del script, un dato un dueño): VERDE y fresco (24h) permite trabajar; ROJO/ausente/antiguo/sin contrato bloquea con pieza y motivo. TRES momentos de exigencia: nacimiento del agente, perdida de contexto y solicitud del Director (M2: tercer momento adicionado por el Director).
+2. **GH-21 herramientas volatiles (C-08, S134/S135) + validador herramienta_volatil:** el encendido nunca asume el estado de una sesion anterior; verifica pwsh y companeras en el PATH; ante ausencia remite a la ruta de re-provision documentada en la spec (fuente oficial, version fijada pwsh 7.4.6). La verificacion vive en el MOTOR de la estrategia (S135): la pieza en el script del proyecto es opcional-informativa y no requerida al CZAI antes de la v2.0.
+3. **Alcance completo del despertar (C-02):** Paso 1.5 de prompt_arranque.md retitulado ENCENDER EL ENTORNO DE TRABAJO (sede unica: provisionamiento fullstack + encendido mecanizado del proyecto + herramientas volatiles) con remisiones en entorno.md, herramientas.md y worklog_template.md (patron S119); etiqueta de version de la estrategia fijada (v2.0).
+4. **Distribucion (C-03/SOL-02, opcion a):** guardrails/ entra como OCTAVO elemento del $OPERATIVO_KEEP en update_estrategia.ps1 (v4.3.0): el motor llega homogeneo a todos los agentes con el repo operativo.
+5. **Enmienda de plantilla (C-04/SOL-03):** los 4 renglones de plantilla_prompt_subagente_dcepi.md al Crítico SUBAGENTE INDEPENDIENTE (P9/GH-17); dcepi.md punto 4 texto unico, bucle D7 e I.2 y plantilla_baremo al mismo modelo.
+6. **Pasada de texto (C-05/SOL-04..14, P11):** lista minima canonica unica (contrato, 10 reglas) con remisiones; "la valida el Director" sustituida por el contraste mecanico; firma del plan v1.9.0 sincronizada (699a5c05); version del script v4.3.0 sincronizada; rango NH por remision (NH1-NH29); etiqueta de version fijada; referencias v1.2 retiradas; sin ingles; bloque plantilla de preferencias retirado.
+7. **Entrega prevalidada (C-06, M4 S133):** todo artefacto PowerShell se prueba en sandbox con pwsh 7.4.6 y el modo -Prueba del script de arranque ANTES del empaquetado; la mitad Windows del Director es confirmacion final, no depuracion; el EP no toca GitHub: la sentencia de actualizacion en su entorno es la ultima palabra (NH5).
+8. **Motor:** +2 validadores (11 en total) y +2 reglas (catálogo GH-01..GH-21); tests 88 -> 100 (baterias de GH-20 y GH-21 + casos parametrizados a 21 reglas); portable NH29 (shutil.which con resolucion por plataforma, sin dependencias externas).
+
+### Transicion
+NH intacta; modo skill vigente; C-03 actualiza el repo operativo en esta misma entrega (ocho elementos). Empaquetado umbral cero: puerta --ficha --fase final (GH-12..GH-19) + prevalidacion pwsh/-Prueba de artefactos PowerShell. La mitad Windows del Director confirma y su sentencia publica los dos repos; el asiento S136 del worklog es posterior al empaquetado (patron conocido, viaja en la entrega siguiente).
+
+---
+
 ## v1.9.0 (2026-12-05)
 
 ### Motivacion

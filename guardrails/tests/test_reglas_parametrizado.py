@@ -2,6 +2,10 @@
 """Gauntlet de la E: cada regla del registro despacha y resuelve un caso
 minimo sintetico coherente con sus params (fixtures tmp_path; los datos
 sinteticos son legitimos en pruebas unitarias, NH25)."""
+import json
+import os
+from datetime import datetime, timezone
+
 import pytest
 
 import engine
@@ -33,6 +37,8 @@ CASOS_MINIMOS = {
                                                           "veredicto": "sin items_fallados"}}}),
     "GH-18": (None, {"raiz": "RAIZ_RAIZ"}),
     "GH-19": (None, {"grafo": ["a.py"], "modificados": ["a.py"]}),
+    "GH-20": (None, {}),
+    "GH-21": (None, {}),
 }
 
 
@@ -45,8 +51,30 @@ def _caso_gh04(regla_por_id, tmp_path):
     return protegido.name, contexto
 
 
-@pytest.mark.parametrize("regla_id", [f"GH-{numero:02d}" for numero in range(1, 20)])
-def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, ruta_raiz):
+def _caso_gh20(regla, tmp_path, monkeypatch):
+    """Registro VERDE y fresco en el CWD temporal (el validador lee desde el CWD)."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "_encendido.json").write_text(
+        json.dumps({"modo": "real", "veredicto": "VERDE",
+                    "fecha_iso": datetime.now(timezone.utc).isoformat(),
+                    "elementos": []}), encoding="utf-8")
+    return None, {}
+
+
+def _caso_gh21(tmp_path, monkeypatch):
+    """Stub de PATH portable (NH29): un ejecutable 'pwsh' de prueba en cada plataforma."""
+    carpeta = tmp_path / "bin"
+    carpeta.mkdir()
+    destino = carpeta / ("pwsh.CMD" if os.name == "nt" else "pwsh")
+    destino.write_text("@echo off\r\n" if os.name == "nt" else "#!/bin/sh\n", encoding="utf-8")
+    if os.name != "nt":
+        destino.chmod(0o755)
+    monkeypatch.setenv("PATH", str(carpeta) + os.pathsep + os.environ.get("PATH", ""))
+    return None, {}
+
+
+@pytest.mark.parametrize("regla_id", [f"GH-{numero:02d}" for numero in range(1, 22)])
+def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, ruta_raiz, monkeypatch):
     regla = regla_por_id(regla_id)
     # el despacho no lanza KeyError: el validador declarado existe en validators.py
     assert callable(getattr(validators, regla["validador"], None)), regla_id
@@ -61,6 +89,10 @@ def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, 
         objetivo, contexto = None, {"ficha": ficha, "raiz": str(tmp_path)}
     elif regla_id == "GH-18":
         objetivo, contexto = None, {"raiz": ruta_raiz}
+    elif regla_id == "GH-20":
+        objetivo, contexto = _caso_gh20(regla, tmp_path, monkeypatch)
+    elif regla_id == "GH-21":
+        objetivo, contexto = _caso_gh21(tmp_path, monkeypatch)
     else:
         objetivo, contexto = CASOS_MINIMOS[regla_id]
     veredicto = engine.validar(regla, objetivo, contexto)

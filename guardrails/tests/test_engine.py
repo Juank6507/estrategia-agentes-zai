@@ -7,7 +7,7 @@ import pytest
 import engine
 from engine import ErrorRegistroInvalido, validar, verificar_hash_registro
 
-IDS_ESPERADOS = [f"GH-{numero:02d}" for numero in range(1, 20)]
+IDS_ESPERADOS = [f"GH-{numero:02d}" for numero in range(1, 22)]
 
 REGLA_SINTETICA = {
     "id": "T-99",
@@ -23,8 +23,8 @@ REGLA_VALIDADOR_FANTASMA = dict(REGLA_SINTETICA, id="T-00", validador="no_existe
                                 params={"patrones": []})
 
 
-def test_registro_real_tiene_19_reglas_gh(registro):
-    assert len(registro) == 19
+def test_registro_real_tiene_21_reglas_gh(registro):
+    assert len(registro) == 21
     assert [regla["id"] for regla in registro] == IDS_ESPERADOS
 
 
@@ -140,7 +140,7 @@ def test_validador_desconocido_devuelve_error_tecnico():
     assert veredicto.estado == "ERROR_TECNICO"
 
 
-def test_el_motor_despacha_exactamente_los_9_validadores():
+def test_el_motor_despacha_exactamente_los_11_validadores():
     assert set(engine.VALIDADORES) == {
         "guardia_ruta",
         "guardia_comando",
@@ -151,4 +151,6 @@ def test_el_motor_despacha_exactamente_los_9_validadores():
         "ejecucion_criterios",
         "calidad_estatica",
         "perimetro_grafo",
+        "registro_encendido",
+        "herramienta_volatil",
     }

@@ -3,7 +3,7 @@
 # {accion, mensaje, remediacion} (E3); ninguna accion puede ser preguntar al Director (E4):
 # las unicas acciones validas son "bloquear" (exit 2) y "duda" (permitir + registrar en
 # audit.log). Version del registro: 1.9.
-version: "1.9"
+version: "2.0"
 
 reglas:
   - id: GH-01
@@ -258,3 +258,31 @@ reglas:
       accion: bloquear
       mensaje: "GH-19 (perimetro del grafo) fallida: se toco fuera del grafo declarado"
       remediacion: "revierte lo tocado fuera del grafo o re-concilia el grafo con el Director (C1)"
+
+  - id: GH-20
+    nh: "sin NH directa (conciliacion v2.0, C-01/SOL-01; M2 del Director S132)"
+    descripcion: "guardian del despertar: el registro _encendido.json emitido por el script de arranque del proyecto gobierna el permiso de trabajo en TRES momentos -- el nacimiento del agente, tras una perdida de contexto, y a solicitud del Director (tercer momento adicionado por el Director en el veredicto M2); VERDE y fresco permite trabajar; ROJO, ausente o antiguo bloquea con la pieza y el motivo y remite a la sentencia de arranque (un dato, un dueño: la regla no copia comandos, el contrato del registro lo posee el codigo del script)"
+    clase: determinista
+    validador: registro_encendido
+    params:
+      ruta_registro: "_encendido.json"
+      clave_veredicto: "veredicto"
+      veredicto_ok: "VERDE"
+      max_horas: 24
+      claves_minimas: ["modo", "veredicto", "fecha_iso", "elementos"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-20 (guardian del despertar) fallida: el registro de encendido esta ROJO, ausente o antiguo"
+      remediacion: "ejecuta la sentencia de arranque del proyecto (encendido mecanizado, Paso 1.5 ENCENDER EL ENTORNO DE TRABAJO) y re-intenta con el registro VERDE y fresco"
+
+  - id: GH-21
+    nh: "sin NH directa (conciliacion v2.0, C-08 S134; veredicto de lado S135)"
+    descripcion: "herramientas volatiles del encendido: el entorno del agente pierde instalaciones entre sesiones (precedente real S133, pwsh perdido por reinicio del sandbox); el encendido verifica la presencia de las herramientas volatiles que la prevalidacion exige (pwsh y companeras) y NUNCA asume el estado de una sesion anterior; ante ausencia bloquea y remite a la ruta de re-provision documentada en la spec v2.0 (fuente oficial, version fijada pwsh 7.4.6)"
+    clase: determinista
+    validador: herramienta_volatil
+    params:
+      herramientas: ["pwsh"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-21 (herramientas volatiles) fallida: falta una herramienta exigida por la prevalidacion"
+      remediacion: "ejecuta la ruta de re-provision de la spec v2.0 (fuente oficial, version fijada pwsh 7.4.6) y re-intenta"

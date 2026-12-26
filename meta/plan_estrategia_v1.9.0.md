@@ -1,7 +1,7 @@
 # PLAN -- estrategia v1.9.0
 
 <!-- Ubicacion: estrategia/meta/plan_estrategia_v1.9.0.md (v1.9.0). Sede canonica de la P del
-     ciclo v1.9.0. Responde a la spec v1.9.0 y a la ficha congelada (firma 271ab9aa...). El
+     ciclo v1.9.0. Responde a la spec v1.9.0 y a la ficha congelada (firma 699a5c05...). El
      Director NO valida el plan: en P solo prioriza el orden (dcepi.md §6); la cobertura
      criterio→fase la verifica GH-13 (P3: sin exigir linealidad). -->
 

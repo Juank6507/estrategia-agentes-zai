@@ -66,4 +66,4 @@ Consulta obligatoria por respuesta, segun el elemento vigente. Cada fila se emit
 | **P** | dcepi.md (P), criterios tecnicos del Director | NH2, NH21, NH22, NH23 | Plan que responde a la spec; el Director no lo valida, solo prioriza el orden |
 | **I** | dcepi.md (I.1/I.2/I.3), contrato.md (NH completas), worklog_protocolo.md | NH1, NH2, NH6, NH8, NH14, NH18, NH23, NH28, NH29 | Intervenciones quirurgicas + veredictos JSON del Critico + entrega I.3.a-d |
 
-Reglas activas = minimo obligatorio por elemento; el contrato completo (NH1-NH23) aplica siempre.
+Reglas activas = minimo obligatorio por elemento; el contrato completo (NH1-NH29) aplica siempre.

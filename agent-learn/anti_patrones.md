@@ -55,7 +55,7 @@
 ### AP9 -- Actuar sin Protocolo de Arranque
 - **El problema:** Empezar a trabajar sin leer los 10 archivos de estrategia al inicio
 - **La solucion:** Siempre LEER -> DECLARAR -> ACTUAR. Sin excepciones. La premisa de respuesta es el archivo #1
-- **Referencia:** prompt_arranque.md v1.2
+- **Referencia:** prompt_arranque.md
 
 ---
 ### AP10 -- Entrega fuera de /download/

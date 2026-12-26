@@ -1,0 +1,320 @@
+# FICHA DE CONCILIACION CONGELADA -- estrategia v2.0 (meta-proyecto)
+# Sede canonica: guardrails/registros/registro_conciliacion_<proyecto>_<ciclo>.yaml (L015).
+# Conciliacion punto por punto CERRADA por el Director (S131: propuesta del EP en 4 movimientos;
+#   S132 veredictos verbatim, trace 1a29b894df5783d5: M1 Correcto; M2 Correcto con ADICION del
+#   Director -- tercer momento de exigencia del guardian: "cuando el Director lo solicite
+#   explicitamente"; M3 Correcto; M4 aclarado por el EP: entrega pre-validada pwsh/-Prueba en el
+#   sandbox antes del empaquetado, conservando la pasada real Windows del Director como
+#   confirmacion final B1/NH29).
+# RE-CONGELADA 2026-12-26 (S133, trace 1a2b0028f8e11621) por veredicto del Director:
+#   (a) M4 ACLARADO -- jerarquia de la actualizacion: el EP NO puede hacer la actualizacion real
+#       en GitHub; la ULTIMA PALABRA la dice la SENTENCIA DE ACTUALIZACION (update_estrategia.ps1)
+#       ejecutada en el entorno del Director (canon: NH5 contrato L16; los push solo en la
+#       sentencia, L567/L628). La pre-validacion pwsh/-Prueba del EP es preparacion para llegar
+#       a tiro hecho (confirmacion, no depuracion), NO autorizacion: demo real pwsh 7.4.6 Linux
+#       sobre script CZAI v7.9 f4c2e2c con exit 0 VERDE y registro _encendido_prueba.json.
+#   (b) VERSION DEL CICLO: 2.0, adjudicada por el Director en lugar de la propuesta v1.10.0.
+#   (c) S134 (trace 1a2b0134a120bcad): se ANADE el item C-08 -- herramientas volatiles del
+#       encendido de cualquier agente DCEPI (regla GH-21; leccion pwsh: la instalacion de la
+#       S132 se perdio por reinicio del sandbox, S133 la reinstalo con demo -Prueba VERDE;
+#       el encendido verifica y re-provisiona con fuente y version fijadas, NUNCA asume el
+#       estado de una sesion anterior; la firma anterior bebc152d2485... queda historica).
+#   (d) S135 (trace 1a2b01b251715f91): veredicto de LADO del EP a consulta del Director -- la
+#       VERIFICACION mecanica de GH-21 vive en el MOTOR de guardrails de la estrategia
+#       (validators.py), NO en el script del proyecto. Razones: (1) tautologia -- el script
+#       del proyecto corre CON pwsh (L56), si corre es porque pwsh existe, su pieza solo
+#       puede ser informativa y nunca detectaria la ausencia; el motor (python) si detecta
+#       antes; (2) el motor es unico, versionado, con tests y se distribuye homogeneamente
+#       como octavo elemento del operativo (C-03); (3) CZAI no ha implementado nada y espera
+#       v2.0 -- la garantia llega con el motor sin doble implementacion; su pieza E-19 queda
+#       OPCIONAL-INFORMATIVA, no bloqueante, no requerida antes de v2.0. Firma anterior
+#       403b2611c763... queda historica.
+#   La ficha previa (v1.10.0, firma e3d3301f849a972b57fa55b3daa83faa0d2bb03857706b0d3442d5824649c346)
+#   queda REEMPLAZADA por esta; la firma SHA256 de ESTE fichero la asentara la especificacion
+#   v2.0 (C-01.2) y el motor la verifica al cargar (--hash-ficha, fail-closed E1/E2).
+# Fuente de las solicitudes: solicitudes_implementacion_estrategia_v1.0.md del agente CZAI
+#   (solicitante; S130: 14/14 solicitudes verificadas contra la v1.9.0, commit 8a9f123).
+# Gramatica cerrada: los criterios SOLO pueden ser de 4 tipos fijos (presencia | ausencia |
+#   test_existente | inventario), interpretados por la clase Python del motor; NINGUN comando
+#   shell libre fuera de test_existente. Fuera del catalogo -> ficha rechazada.
+version_ficha: "1.0"
+proyecto: estrategia
+ciclo: "2.0"
+congelada: "2026-12-26"
+espec: "meta/spec_estrategia_v2.0.md"
+plan: "meta/plan_estrategia_v2.0.md"
+veredictos: "guardrails/registros/veredicto_gauntlet_estrategia_v2.0.yaml"
+evidencias: "guardrails/registros/evidencias_estrategia_v2.0.yaml"
+grafo:
+  - "MANIFIESTO_ENTREGA.txt"
+  - "agent-context/contrato.md"
+  - "agent-context/dcepi.md"
+  - "agent-context/entorno.md"
+  - "agent-context/herramientas.md"
+  - "agent-learn/anti_patrones.md"
+  - "agent-learn/patrones_recurrentes.md"
+  - "agent-learn/preferencias_director.md"
+  - "guardrails/README.md"
+  - "guardrails/engine.py"
+  - "guardrails/hooks"
+  - "guardrails/install.ps1"
+  - "guardrails/install.sh"
+  - "guardrails/registros"
+  - "guardrails/registros/registro_conciliacion_estrategia_v2.0.yaml"
+  - "guardrails/registros/veredicto_gauntlet_estrategia_v2.0.yaml"
+  - "guardrails/registros/evidencias_estrategia_v2.0.yaml"
+  - "guardrails/rules.yaml"
+  - "guardrails/tests"
+  - "guardrails/validators.py"
+  - "meta/historial_versiones.md"
+  - "meta/plan_estrategia_v1.9.0.md"
+  - "meta/plan_estrategia_v2.0.md"
+  - "meta/spec_estrategia_v2.0.md"
+  - "plantillas/plantilla_baremo_estrategico.md"
+  - "plantillas/plantilla_prompt_subagente_dcepi.md"
+  - "plantillas/worklog_template.md"
+  - "premisa_respuesta.md"
+  - "prompt_arranque.md"
+  - "update_estrategia.ps1"
+  - "worklog_EP.backup.md"
+  - "worklog_EP.md"
+items:
+  - id: C-00
+    decision: "Sello de gobierno: la rectificacion del agente CZAI queda aceptada (v1.9.1 anulada; commits 821bc9f/adf953d/9378706 como evidencia, nunca codigo); frontera restablecida y sellada: CZAI solicita, el EP concilia, especifica, implementa y entrega; el Director adjudica y publica (M1, Correcto)."
+    criterios:
+      - tipo: presencia
+        objetivo: "worklog_EP.md"
+        patron: "S132"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "worklog_EP.md"
+        patron: "solicitante"
+        esperado: 1
+  - id: C-01
+    decision: "Guardian del despertar en el motor (SOL-01, ex D-01): regla GH-20 en rules.yaml (bloquear, formato GH-17) + validador del motor que lee el registro _encendido.json emitido por arranque_czai.ps1 v1.1 (contrato = codigo del script, congelado con notificacion previa; VERDE y fresco permite trabajar; ROJO, ausente o antiguo bloquea con pieza y motivo y remite a la sentencia; un dato, un dueño -- la regla no copia comandos). TRES momentos de exigencia: nacimiento del agente, tras perdida de contexto, y a solicitud expresa del Director (tercer momento ADICIONADO por el Director en el veredicto M2)."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-20"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "_encendido"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "nacimiento"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "perdida de contexto"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "solicitud del Director"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-02
+    decision: "Alcance COMPLETO del despertar en prosa (P2 adjudicado): el Paso 1.5 de prompt_arranque.md pasa a ENCENDER EL ENTORNO DE TRABAJO (provisionamiento + encendido mecanizado integrados) como SEDE UNICA del despertar; remisiones cortas en entorno.md, herramientas.md y la plantilla del worklog (patron S119: un postulado, una sede); la sentencia del comando sigue siendo del script del proyecto (la cabecera del worklog CZAI deja de estar colgante)."
+    criterios:
+      - tipo: presencia
+        objetivo: "prompt_arranque.md"
+        patron: "ENCENDER EL ENTORNO DE TRABAJO"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "prompt_arranque.md"
+        patron: "PROVISIONAR EL ENTORNO DE TRABAJO"
+        esperado: 0
+      - tipo: presencia
+        objetivo: "prompt_arranque.md"
+        patron: "fullstack"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "agent-context/entorno.md"
+        patron: "encendido"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "agent-context/herramientas.md"
+        patron: "encendido"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "plantillas/worklog_template.md"
+        patron: "encendido"
+        esperado: 1
+  - id: C-03
+    decision: "Distribucion del guardian a los agentes de proyecto (SOL-02, ex D-02, opcion a recomendada por el EP y adjudicada): guardrails/ entra como OCTAVO elemento de $OPERATIVO_KEEP en update_estrategia.ps1; el post-clonado existente (install.sh/install.ps1, I.3.e) activa el hook; llegada homogenea sin duplicar la definicion de la regla en dos repos; el MANIFIESTO se regenera en la misma pasada."
+    criterios:
+      - tipo: presencia
+        objetivo: "update_estrategia.ps1"
+        patron: "guardrails"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "OPERATIVO_KEEP"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "octavo elemento"
+        esperado: 1
+  - id: C-04
+    decision: "Plantilla del subagente al modelo del Critico independiente (SOL-03, ex D-03): los 4 renglones con el modelo v1.7 (5/12/15/45) enmiendados a P9/GH-17 -- el Critico es un subagente independiente, veredicto JSON con origen subagente; enmienda quirurgica, nada mas se toca."
+    criterios:
+      - tipo: ausencia
+        objetivo: "plantillas/plantilla_prompt_subagente_dcepi.md"
+        patron: "ico = el agente"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "plantillas/plantilla_prompt_subagente_dcepi.md"
+        patron: "ico (el agente)"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "plantillas/plantilla_prompt_subagente_dcepi.md"
+        patron: ") instancia esta plantilla"
+        esperado: 0
+      - tipo: presencia
+        objetivo: "plantillas/plantilla_prompt_subagente_dcepi.md"
+        patron: "SUBAGENTE INDEPENDIENTE"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "plantillas/plantilla_prompt_subagente_dcepi.md"
+        patron: "GH-17"
+        esperado: 1
+  - id: C-05
+    decision: "Pasada unica de correccion de texto (SOL-04..SOL-14, ex D-04..D-20, M3 Correcto, mantenimiento menor P11 en la misma entrega): SOL-04 lista minima canonica unica (la de contrato, 10 reglas) con remisiones; SOL-05 retirar 'la valida el Director' (sustituida por el contraste final mecanico, dcepi punto 8); SOL-06 bucle D7 al Critico independiente en dcepi y plantilla_baremo; SOL-07 texto unico en dcepi punto 4 con la enmienda v1.9 integrada; SOL-08 firma vigente en el plan v1.9.0; SOL-09 version v4.2.0; SOL-10 rango NH por remision al contrato; SOL-11 etiqueta que fije la estrategia; SOL-12 referencias v1.2 retiradas; SOL-13 sin ingles; SOL-14 bloque plantilla retirado."
+    criterios:
+      - tipo: presencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "NH23, NH27, NH28, NH29"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "agent-context/entorno.md"
+        patron: "la valida el Director"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "ico/supervisor"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "plantillas/plantilla_baremo_estrategico.md"
+        patron: "ico/supervisor"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "es el propio agente"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "meta/plan_estrategia_v1.9.0.md"
+        patron: "271ab9aa"
+        esperado: 0
+      - tipo: presencia
+        objetivo: "meta/plan_estrategia_v1.9.0.md"
+        patron: "699a5c05"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "agent-context/herramientas.md"
+        patron: "v4.1.0"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-context/dcepi.md"
+        patron: "v4.1.0"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "premisa_respuesta.md"
+        patron: "NH1-NH23"
+        esperado: 0
+      - tipo: presencia
+        objetivo: "premisa_respuesta.md"
+        patron: "contrato completo"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "prompt_arranque.md"
+        patron: "Version: v1.7"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-learn/anti_patrones.md"
+        patron: "prompt_arranque.md v1.2"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-learn/patrones_recurrentes.md"
+        patron: "prompt_arranque.md v1.2"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-learn/patrones_recurrentes.md"
+        patron: "dcepi.md v1.2"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-learn/patrones_recurrentes.md"
+        patron: "nothing else"
+        esperado: 0
+      - tipo: ausencia
+        objetivo: "agent-learn/preferencias_director.md"
+        patron: "[Categor"
+        esperado: 0
+  - id: C-06
+    decision: "Entrega pre-validada y jerarquia de la actualizacion (M4 ACLARADO por el Director, S133): todo artefacto PowerShell de la entrega se prueba en este sandbox con pwsh (PowerShell Core) y el modo -Prueba del script de arranque ANTES del empaquetado, para que la mitad Windows del Director llegue a tiro hecho (confirmacion, no sesion de depuracion); el EP NO puede hacer la actualizacion real en GitHub (NH5: sin commit ni push); la ULTIMA PALABRA la dice la sentencia de actualizacion (update_estrategia.ps1) ejecutada por el Director en su entorno, unico lugar donde se ejecutan los push; la pasada real en Windows NO se elimina (B1/NH29; leccion v7.8: hay defectos que solo el Windows real revela)."
+    criterios:
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "pwsh"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "-Prueba"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "prevalidacion"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "sentencia de actualizacion"
+        esperado: 1
+  - id: C-07
+    decision: "Esta evolucion es la estrategia v2.0 (version adjudicada por el Director en S133 en sustitucion de la propuesta EP v1.10.0; cambio de version mayor decidido por el Director); artefactos del ciclo: spec v2.0, plan v2.0, historial actualizado, ficha congelada y firmada, veredicto y evidencias del Gauntlet; la entrega viaja por el flujo oficial y su ultima palabra es la sentencia de actualizacion del Director (C-06)."
+    criterios:
+      - tipo: presencia
+        objetivo: "meta/historial_versiones.md"
+        patron: "v2.0"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "C-07"
+        esperado: 1
+      - tipo: inventario
+        ruta: "guardrails/registros/registro_conciliacion_estrategia_v2.0.yaml"
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-08
+    decision: "Herramientas volatiles del encendido (S134 solicitud del Director, precedente real S133; S135 veredicto de LADO: la verificacion mecanica vive en el MOTOR de guardrails de la estrategia, NO en el script del proyecto -- razones: (1) tautologia, el script del proyecto corre CON pwsh, si corre es porque pwsh ya existe, su pieza solo puede ser informativa y nunca detectaria la ausencia; (2) el motor es unico, versionado, con tests y se distribuye homogeneamente a todos los proyectos como octavo elemento del operativo; (3) CZAI no ha implementado nada y espera v2.0, la garantia llega con el motor sin doble implementacion): regla GH-21 en rules.yaml + validador en validators.py -- el encendido de cualquier agente DCEPI verifica la presencia de las herramientas que la pre-validacion exige (pwsh y companeras) y NUNCA asume el estado de una sesion anterior; ante ausencia, bloquea con motivo y remite a la ruta de re-provision documentada en la spec (fuente oficial, version fijada pwsh 7.4.6); la pieza en el script del proyecto (p. ej. E-19) es OPCIONAL-INFORMATIVA, no bloqueante y no requerida al CZAI antes de v2.0."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-21"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "pwsh"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "volatil"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "prompt_arranque.md"
+        patron: "volatil"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "re-provision"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.0.md"
+        patron: "7.4.6"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "GH-21"
+        esperado: 1

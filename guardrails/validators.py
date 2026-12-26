@@ -16,10 +16,13 @@ Semantica de veredictos (spec v1.8, E1):
                   lo produce, los validadores solo deben devolver Veredicto.
 """
 import ast
+import json
 import os
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 OK = "OK"
 VIOLACION = "VIOLACION"
@@ -264,7 +267,7 @@ def _ejecutar_criterio(criterio, raiz, prefijos):
             contenido = manejador.read()
         por_defecto = 1 if tipo == "presencia" else 0
         esperado = int(criterio.get("esperado") if criterio.get("esperado") is not None else por_defecto)
-        hallados = len(re.findall(str(criterio.get("patron") or ""), contenido))
+        hallados = len(re.findall(re.escape(str(criterio.get("patron") or "")), contenido))
         if tipo == "presencia":
             return hallados >= esperado, f"hallados={hallados} >= {esperado}"
         return hallados == esperado, f"hallados={hallados} == {esperado}"
@@ -386,7 +389,68 @@ def perimetro_grafo(regla, objetivo, contexto=None):
         raise ValueError("perimetro_grafo exige contexto {'grafo': [...], 'modificados': [...]}")
     fuera = [ruta for ruta in modificados
              if not any(ruta == exc or ruta.startswith(exc + "/") for exc in excluidos)
-             and ruta not in grafo]
+             and not any(ruta == exc or ruta.startswith(exc + "/") for exc in grafo)]
     if fuera:
         return _con_rechazo(regla, VIOLACION, "(fuera del grafo: " + _resumir(fuera) + ")")
     return _aprobado(regla, f"perimetro del grafo respetado ({len(modificados)} modificados)")
+
+
+def _fecha_iso(valor):
+    """Convierte una fecha ISO-8601 a datetime con zona; None si no es valida."""
+    try:
+        fecha = datetime.fromisoformat(str(valor).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if fecha.tzinfo is None:
+        fecha = fecha.replace(tzinfo=timezone.utc)
+    return fecha
+
+
+def registro_encendido(regla, objetivo, contexto):
+    """GH-20 (v2.0): guardian del despertar -- lee el registro _encendido.json del
+    proyecto (emitido por su script de arranque; el contrato de claves lo posee el
+    codigo del script, la regla no copia comandos). VERDE y fresco -> OK; ROJO,
+    ausente, antiguo o sin claves del contrato -> VIOLACION con pieza y motivo."""
+    del objetivo, contexto
+    params = regla.get("params") or {}
+    ruta = str(params.get("ruta_registro") or "_encendido.json")
+    if not os.path.exists(ruta):
+        return _con_rechazo(regla, VIOLACION, "registro de encendido ausente: " + ruta)
+    try:
+        with open(ruta, "r", encoding="utf-8") as manejador:
+            registro = json.load(manejador)
+    except (OSError, ValueError) as error:
+        return _con_rechazo(regla, VIOLACION, "registro de encendido ilegible: " + str(error))
+    if not isinstance(registro, dict):
+        return _con_rechazo(regla, VIOLACION, "registro de encendido sin estructura de objeto")
+    estado = str(registro.get(params.get("clave_veredicto") or "veredicto") or "").strip().upper()
+    if estado != str(params.get("veredicto_ok") or "VERDE").upper():
+        return _con_rechazo(regla, VIOLACION, "veredicto del despertar: " + (estado or "SIN VEREDICTO"))
+    faltantes = [str(clave) for clave in params.get("claves_minimas") or [] if clave not in registro]
+    if faltantes:
+        return _con_rechazo(regla, VIOLACION, "claves del contrato ausentes: " + ", ".join(faltantes))
+    fecha = _fecha_iso(registro.get("fecha_iso"))
+    if fecha is None:
+        return _con_rechazo(regla, VIOLACION, "fecha_iso ausente o no ISO-8601")
+    horas = (datetime.now(timezone.utc) - fecha).total_seconds() / 3600.0
+    max_horas = float(params.get("max_horas") or 24)
+    if horas < 0 or horas > max_horas:
+        return _con_rechazo(regla, VIOLACION, f"registro antiguo: {horas:.1f}h > {max_horas}h")
+    return _aprobado(regla, f"despertar {estado} y fresco ({horas:.1f}h)")
+
+
+def herramienta_volatil(regla, objetivo, contexto):
+    """GH-21 (v2.0, C-08): herramientas volatiles del encendido -- nunca se asume el
+    estado de una sesion anterior (precedente S133: pwsh perdido por reinicio del
+    sandbox). Verifica la presencia de cada herramienta exigida (params) en el PATH
+    del entorno (resolucion multiplataforma) y ante ausencia bloquea remitiendo a
+    la ruta de re-provision documentada en la spec (fuente oficial, version fijada)."""
+    del objetivo, contexto
+    params = regla.get("params") or {}
+    exigidas = [str(nombre) for nombre in params.get("herramientas") or []]
+    if not exigidas:
+        raise ValueError("herramienta_volatil exige params {'herramientas': [...]}")
+    faltantes = [nombre for nombre in exigidas if shutil.which(nombre) is None]
+    if faltantes:
+        return _con_rechazo(regla, VIOLACION, "herramientas volatiles ausentes: " + ", ".join(faltantes))
+    return _aprobado(regla, "herramientas volatiles presentes: " + ", ".join(exigidas))

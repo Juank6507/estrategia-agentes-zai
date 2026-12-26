@@ -31,8 +31,8 @@ from validators import (OK, DUDA, ERROR_TECNICO, VIOLACION, Veredicto,
                         calidad_estatica, comparacion_inventario,
                         ejecutar_todos_los_criterios, ejecucion_criterios,
                         evidencia_requerida, guardia_comando, guardia_ruta,
-                        patron_advertencia, perimetro_grafo,
-                        trazabilidad_registro)
+                        herramienta_volatil, patron_advertencia, perimetro_grafo,
+                        registro_encendido, trazabilidad_registro)
 
 VALIDADORES = {
     "guardia_ruta": guardia_ruta,
@@ -44,6 +44,8 @@ VALIDADORES = {
     "ejecucion_criterios": ejecucion_criterios,
     "calidad_estatica": calidad_estatica,
     "perimetro_grafo": perimetro_grafo,
+    "registro_encendido": registro_encendido,
+    "herramienta_volatil": herramienta_volatil,
 }
 
 CAMPOS_OBLIGATORIOS = ("id", "nh", "descripcion", "clase", "validador", "rechazo")

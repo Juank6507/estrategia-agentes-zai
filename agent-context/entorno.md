@@ -34,6 +34,7 @@ El comportamiento del agente está cercado por cuatro piezas que se refuerzan en
 | **Contrato de actuación** | Lo que siempre se hace y lo que nunca (códigos NH); clasificación por capas de verificación | `agent-context/contrato.md` |
 | **Worklog conductual** | Regla Conductual Mínima en la cabecera de todo worklog: frase de control, premisa, recuperación, read-back y panel | `plantillas/worklog_template.md` (plantilla) y cabecera de cada worklog |
 | **Panel de checkmarks (R29)** | Cada punto del método se ejecuta como checklist visible: pregunta + `[x]`/`[?]`, en lenguaje natural; solo se reabre lo desconocido | dcepi.md (elemento E) + premisa §2.4 |
+| **Encendido mecanizado del despertar (v2.0)** | El encendido del entorno de trabajo — provisionamiento + encendido del proyecto (registro `_encendido.json`, GH-20) + herramientas volátiles (GH-21) — tiene sede única en el Paso 1.5 con sus TRES momentos de exigencia (nacimiento, pérdida de contexto, solicitud del Director); esta fila es REMISIÓN, no copia | `prompt_arranque.md` (Paso 1.5, sede) + `guardrails/rules.yaml` (GH-20/GH-21) |
 
 ## 4. Método de trabajo (descripción del DCEPI)
 
@@ -41,7 +42,7 @@ El agente trabaja con el protocolo **DCEPI**: Diagnóstico → Conciliación →
 
 - **D (Diagnóstico):** recoge contexto (D.0) y responde los 13 factores; no toca nada.
 - **C (Conciliación):** el Director concilia punto por punto y fija el baremo; nada se ejecuta sin consenso.
-- **E (Especificación):** 13 factores + alcance por archivos + criterios verificables; la valida el Director.
+- **E (Especificación):** 13 factores + alcance por archivos + criterios verificables con barrido de PRESENCIA; el contraste final mecánico del motor sustituye la validación manual desde la v1.7 (dcepi.md, I.2 punto 8).
 - **P (Plan):** fases ordenadas que responden a la spec; el Director prioriza el orden.
 - **I (Implementación):** intervenciones quirúrgicas con Gauntlet de verificación, veredicto JSON y entregas con verificación a umbral cero.
 

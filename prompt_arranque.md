@@ -1,4 +1,4 @@
-# PROMPT DE ARRANQUE -- Estrategia Z.ai v1.7
+# PROMPT DE ARRANQUE -- Estrategia Z.ai v2.0
 
 Este archivo es el **punto de entrada unico** y fallback para el arranque del agente.
 
@@ -22,13 +22,17 @@ Si el worklog no esta disponible, leer este archivo y seguir sus instrucciones.
 
 ---
 
-### Paso 1.5: PROVISIONAR EL ENTORNO DE TRABAJO (v1.7, B1)
+### Paso 1.5: ENCENDER EL ENTORNO DE TRABAJO (v2.0, C-02)
 
-Despues de clonar/actualizar la estrategia y el repositorio del proyecto (ARRANQUE POR IDENTIDAD), y ANTES de leer los archivos de contexto (Paso 1):
+Despues de clonar/actualizar la estrategia y el repositorio del proyecto (ARRANQUE POR IDENTIDAD), y ANTES de leer los archivos de contexto (Paso 1), el encendido del entorno integra TRES piezas (sede unica del despertar, patron S119: un postulado, una sede):
 
-- **POR QUE es necesaria la skill de provisionamiento fullstack:** el sandbox se recicla entre sesiones y pierde el proyecto Next.js base; sin proyecto base el dev server (puerto 3000) no corre o responde 500, y el editor de codigo integrado del Director no se activa. Sin este paso cada agente redescubre el problema por la via del error (incidente CZAI sesion 16, 2026-11-24: ~1 hora perdida y el Director sin editor toda la sesion).
-- **EN QUE PASO se realiza:** aqui mismo, tras clonar/actualizar repos y antes de leer los 10 archivos -- el mismo lugar en prompt_arranque y en la primera parte del worklog.
-- **COMO se implementa:** (1) comprobar que el proyecto base existe y tiene las dependencias completas (package.json con shadcn/ui, tailwind, prisma); (2) si falta o es un proyecto minimo: invocar la skill fullstack-dev del sistema (Skill(command="fullstack-dev")); si el inicializador anuncia que encuentra un package.json existente y se salta la inicializacion, eliminar primero package.json, tsconfig.json, next.config.js, node_modules y .next, y volver a ejecutar; (3) verificar que GET http://127.0.0.1:3000/ responde 200 -- si responde 500 hay dependencias faltantes: depurar antes de continuar; (4) solo con el servidor en 200 el editor del Director queda activo; (5) si algo falla de forma bloqueante, documentar y escalar (la reparacion del provisionamiento no se improvisa: NH14 y escalado de procesos externos de dcepi.md I.2). Todos los agentes parten del mismo entorno de trabajo: misma skill, misma verificacion.
+- **(a) Provisionamiento del entorno (v1.7, B1):**
+  - **POR QUE es necesaria la skill de provisionamiento fullstack:** el sandbox se recicla entre sesiones y pierde el proyecto Next.js base; sin proyecto base el dev server (puerto 3000) no corre o responde 500, y el editor de codigo integrado del Director no se activa. Sin este paso cada agente redescubre el problema por la via del error (incidente CZAI sesion 16, 2026-11-24: ~1 hora perdida y el Director sin editor toda la sesion).
+  - **EN QUE PASO se realiza:** aqui mismo, tras clonar/actualizar repos y antes de leer los 10 archivos -- el mismo lugar en prompt_arranque y en la primera parte del worklog.
+  - **COMO se implementa:** (1) comprobar que el proyecto base existe y tiene las dependencias completas (package.json con shadcn/ui, tailwind, prisma); (2) si falta o es un proyecto minimo: invocar la skill fullstack-dev del sistema (Skill(command="fullstack-dev")); si el inicializador anuncia que encuentra un package.json existente y se salta la inicializacion, eliminar primero package.json, tsconfig.json, next.config.js, node_modules y .next, y volver a ejecutar; (3) verificar que GET http://127.0.0.1:3000/ responde 200 -- si responde 500 hay dependencias faltantes: depurar antes de continuar; (4) solo con el servidor en 200 el editor del Director queda activo. Todos los agentes parten del mismo entorno de trabajo: misma skill, misma verificacion.
+- **(b) Encendido mecanizado del proyecto (v2.0, GH-20):** en proyectos con encendido mecanizado (el comando lo posee el script del proyecto, p. ej. arranque_czai.ps1; en el meta-proyecto no aplica), ejecutar la sentencia de arranque y verificar su registro: VERDE y fresco (maximo 24h) permite trabajar; ROJO, ausente o antiguo BLOQUEA con la pieza y el motivo y remite a la sentencia (GH-20 del motor, fail-closed). Los TRES momentos de exigencia del guardian: el nacimiento del agente, tras una perdida de contexto, y a solicitud del Director.
+- **(c) Herramientas volatiles (v2.0, GH-21):** el entorno del agente pierde instalaciones entre sesiones (precedente real S133: pwsh perdido por reinicio del sandbox); NUNCA se asume el estado de una sesion anterior: verificar la presencia de las herramientas que la prevalidacion exige (pwsh y companeras) con el validador GH-21 del motor; ante ausencia, ejecutar la ruta de re-provision documentada en la spec del ciclo (fuente oficial, version fijada pwsh 7.4.6) antes de continuar.
+- Si algo falla de forma bloqueante: documentar y escalar (la reparacion del provisionamiento o del encendido no se improvisa: NH14 y escalado de procesos externos de dcepi.md I.2).
 
 ---
 
@@ -67,7 +71,7 @@ Al inicio de tu primera respuesta, tras la frase de control y su panel, emitir e
 > - Aprendizaje: lecciones, anti-patrones (+ patrones y preferencias a demanda)
 > - Proyecto: [nombre del proyecto]
 > - Agente: [agente]
-> - Version: v1.7
+> - Version: v2.0
 
 ### Paso 3: ACTUAR
 

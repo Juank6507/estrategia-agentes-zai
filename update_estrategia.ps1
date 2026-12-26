@@ -1,4 +1,4 @@
-# update_estrategia.ps1 -- v4.2.0
+# update_estrategia.ps1 -- v4.3.0
 # v4.0 (v1.4, conciliacion V1/V6): (1) el script PREGUNTA con valores predeterminados
 #       (Enter acepta): carpeta del .zip (por defecto Descargas; toma el estrategia_v#.#.zip
 #       mas reciente), carpeta del repo local (borra y reemplaza) y los DOS repos GitHub a
@@ -119,7 +119,8 @@ $DEFAULT_OPERATIVO_URL = "https://github.com/Juank6507/estrategia-agentes-zai-op
 $REMOTE_COMPLETO = "origin"      # remote del repo COMPLETO
 $REMOTE_OPERATIVO = "operativo"  # remote del repo OPERATIVO
 
-# Rutas que el repo operativo CONSERVA (paquete de siete elementos, conciliacion v1.5).
+# Rutas que el repo operativo CONSERVA (paquete de OCHO elementos, conciliacion v2.0 C-03:
+# guardrails entra como octavo elemento -- el motor de guardrails llega homogeneo a todos los agentes).
 $OPERATIVO_KEEP = @(
     "premisa_respuesta.md",
     "agent-context",
@@ -127,7 +128,8 @@ $OPERATIVO_KEEP = @(
     "plantillas",
     "retorno",
     "worklog_protocolo.md",
-    "prompt_arranque.md"
+    "prompt_arranque.md",
+    "guardrails"
 )
 
 # Archivos minimos que TODA entrega debe traer (estructura v1.5, Protocolo de Arranque)
@@ -161,7 +163,7 @@ $REQUIRED_FILES = @(
 function Write-Title {
     Write-Host ""
     Write-Host "============================================" -ForegroundColor Cyan
-    Write-Host "  ACTUALIZACION DE ESTRATEGIA Z.ai (v4.2.0)" -ForegroundColor Cyan
+    Write-Host "  ACTUALIZACION DE ESTRATEGIA Z.ai (v4.3.0)" -ForegroundColor Cyan
     Write-Host "  zip -> repo local -> 2 repos GitHub" -ForegroundColor Cyan
     Write-Host "============================================" -ForegroundColor Cyan
     Write-Host ""

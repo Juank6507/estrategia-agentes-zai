@@ -2,11 +2,6 @@
 
 <!-- Criterio de inclusión: solo patrones observados en al menos 2 sesiones distintas. No preferencias de una sola vez. -->
 
----
-### [Categoría] — [Preferencia]
-- **Observación:** [Qué dijo o hizo el Director que indica esta preferencia]
-- **Regla derivada:** [Cómo adaptar el comportamiento del agente]
-
 <!-- Ejemplo:
 ---
 ### Comunicación — Explicar qué, no cómo

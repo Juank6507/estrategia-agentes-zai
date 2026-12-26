@@ -44,3 +44,11 @@ def test_contexto_incompleto_error_tecnico():
     assert veredicto.estado == "ERROR_TECNICO"  # fail-closed (E1)
     veredicto_vacio = engine.validar(REGLA, None, {"modificados": []})
     assert veredicto_vacio.estado == "ERROR_TECNICO"
+
+
+def test_directorio_del_grafo_cubre_sus_ficheros():
+    """D7-1 (v2.0): una entrada de DIRECTORIO en el grafo (p. ej. guardrails/tests)
+    cubre los ficheros nuevos bajo ella (defecto descubierto por el Gauntlet v2.0)."""
+    veredicto = validators.perimetro_grafo(
+        REGLA, None, {"grafo": ["guardrails/tests"], "modificados": ["guardrails/tests/test_nuevo.py"]})
+    assert veredicto.estado == "OK"

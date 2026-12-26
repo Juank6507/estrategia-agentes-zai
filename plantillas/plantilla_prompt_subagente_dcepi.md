@@ -1,18 +1,19 @@
-# PLANTILLA DEL PROMPT DE LANZAMIENTO DEL SUBAGENTE — modo skill DCEPI (v1.7)
+# PLANTILLA DEL PROMPT DE LANZAMIENTO DEL SUBAGENTE — modo skill DCEPI (v2.0)
 
-<!-- Ubicacion: estrategia/plantillas/plantilla_prompt_subagente_dcepi.md (v1.7, NUEVO).
-     Sede del prompt de lanzamiento del subagente (dcepi.md §1.1, punto 3). El agente
-     (Crítico) instancia esta plantilla para lanzar CADA subagente (Actuador) de los
-     elementos E, P e I en cadena secuencial. Sustituir TODOS los marcadores <<...>>
+<!-- Ubicacion: estrategia/plantillas/plantilla_prompt_subagente_dcepi.md (v2.0, enmienda C-04).
+     Sede del prompt de lanzamiento del subagente (dcepi.md §1.1, punto 3). El Crítico
+     SUBAGENTE INDEPENDIENTE del ciclo (P9/GH-17; el agente EP lanza al subagente Crítico y
+     deja de ejercer de Crítico) lanza CADA subagente (Actuador) de los elementos E, P e I
+     en cadena secuencial con esta plantilla. Sustituir TODOS los marcadores <<...>>
      con datos reales del ciclo; NINGUNA entrada se omite ni se deja con marcador:
      un subagente lanzado sin una de las entradas (a)-(e) viola NH28. -->
 
-## Contrato de la plantilla (v1.7)
+## Contrato de la plantilla (v2.0)
 
-- **Quién instancia:** el agente — Crítico del modo skill (dcepi.md §1.1) — para cada subagente Actuador de E, P e I, en ese orden secuencial; ninguno salta el orden.
+- **Quién instancia:** el Crítico SUBAGENTE INDEPENDIENTE del ciclo (dcepi.md §1.1 punto 4; GH-17: veredicto JSON con origen subagente) para cada subagente Actuador de E, P e I, en ese orden secuencial; el agente EP lanza al subagente Crítico y no ejerce de Crítico; ninguno salta el orden.
 - **Qué se sustituye:** SOLO los marcadores `<<...>>`; nada se añade ni se quita a la estructura de las cuatro entradas y el derivado.
 - **Sometimiento:** el subagente queda sometido al contrato entero (NH1-NH29); el ítem (c) transmite las reglas; la portabilidad dual (NH29) y los datos reales (NH25) viajan SIEMPRE.
-- **Ciclo:** Actuador = el subagente; Crítico = el agente; máximo 5 iteraciones por elemento (MAX_ITER); agotadas, informe de TODAS las iteraciones una a una y escalado al Director.
+- **Ciclo:** Actuador = el subagente; Crítico = SUBAGENTE INDEPENDIENTE (P9/GH-17); máximo 5 iteraciones por elemento (MAX_ITER); agotadas, informe de TODAS las iteraciones una a una y escalado al Director.
 - **Lo conciliado manda:** nada se implementa fuera de lo conciliado; lo mejorable sobre lo conciliado se explica y SE RE-CONCILIA con el Director antes de implementar (C1).
 
 ## Texto del prompt (instanciar con datos reales del ciclo)
@@ -42,4 +43,4 @@ El 100% de funcionalidad en AMBOS entornos (Windows del Director + sandbox Linux
 
 ## Cierre del prompt (verbatim en cada lanzamiento)
 
-> Trabaja SOLO sobre lo conciliado (entrada b) dentro del perímetro de tu elemento (entrada a), con la forma prescrita (entrada c), absorbiendo toda la construcción acumulada (entrada d) y demostrando el cumplimiento con el baremo (entrada e). Si detectas algo mejorable fuera de lo conciliado: NO lo implementes; explícalo para re-conciliación (C1). Tu resultado pasa a la valoración del Crítico (el agente).
+> Trabaja SOLO sobre lo conciliado (entrada b) dentro del perímetro de tu elemento (entrada a), con la forma prescrita (entrada c), absorbiendo toda la construcción acumulada (entrada d) y demostrando el cumplimiento con el baremo (entrada e). Si detectas algo mejorable fuera de lo conciliado: NO lo implementes; explícalo para re-conciliación (C1). Tu resultado pasa a la valoración del Crítico SUBAGENTE INDEPENDIENTE (GH-17).

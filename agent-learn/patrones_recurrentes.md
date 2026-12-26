@@ -10,7 +10,7 @@
 
 ---
 ### P2 -- Cambios quirurgicos
-- **Patron:** Modificar solo lo pedido, nothing else
+- **Patron:** Modificar solo lo pedido (sin nada mas)
 - **Frecuencia:** Cada sesion
 - **Regla:** Contrato NH18 + NH23
 
@@ -30,7 +30,7 @@
 ### P5 -- DCEPI para cambios relevantes
 - **Patron:** Seguir Diagnostico -> Conciliacion -> Especificacion -> Plan -> Implementacion
 - **Frecuencia:** Cambios de codigo, bugs, arquitectura
-- **Regla:** dcepi.md v1.2
+- **Regla:** dcepi.md
 
 ---
 ### P6 -- Compatibilidad cruzada
@@ -42,7 +42,7 @@
 ### P7 -- Protocolo de Arranque al inicio
 - **Patron:** Leer los 10 archivos de estrategia al inicio de cada sesion (premisa de respuesta como #1)
 - **Frecuencia:** Cada sesion
-- **Regla:** prompt_arranque.md v1.2
+- **Regla:** prompt_arranque.md
 
 ---
 ### P8 -- Entrega de estrategia via /download/ + .zip

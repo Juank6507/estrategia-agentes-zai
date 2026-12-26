@@ -82,3 +82,20 @@ def test_ids_de_criterios_con_numeracion_por_item(tmp_path):
 def test_contexto_incompleto_error_tecnico():
     veredicto = engine.validar(REGLA, None, {"raiz": "/tmp"})
     assert veredicto.estado == "ERROR_TECNICO"  # fail-closed (E1)
+
+
+def test_patron_literal_con_metacaracteres_regex(tmp_path):
+    """D7-1 (v2.0): el patron del criterio es LITERAL (re.escape), no regex --
+    patrones congelados como ') instancia esta plantilla' o '[Categor' cuentan
+    como subcadena exacta (defecto descubierto por el Gauntlet v2.0)."""
+    (tmp_path / "b.txt").write_text("(Critico) instancia esta plantilla\nplantilla retirada\n",
+                                    encoding="utf-8")
+    ok = validators.ejecucion_criterios(
+        REGLA, None, _contexto(tmp_path, _ficha([{"tipo": "presencia", "objetivo": "b.txt",
+                                                  "patron": ") instancia esta plantilla",
+                                                  "esperado": 1}])))
+    ausente = validators.ejecucion_criterios(
+        REGLA, None, _contexto(tmp_path, _ficha([{"tipo": "ausencia", "objetivo": "b.txt",
+                                                  "patron": "[Categor", "esperado": 0}])))
+    assert ok.estado == "OK"
+    assert ausente.estado == "OK"
