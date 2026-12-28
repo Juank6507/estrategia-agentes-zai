@@ -19,8 +19,10 @@ import ast
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -283,6 +285,12 @@ def _ejecutar_criterio(criterio, raiz, prefijos):
         resultado = subprocess.run(comando.split(), cwd=raiz, capture_output=True,
                                    text=True, timeout=600)
         return resultado.returncode == 0, f"exit={resultado.returncode}"
+    if tipo == "sentencia_python":  # v2.1, C-06: el banco ejecuta la sentencia congelada
+        corrida = _ejecutar_sentencia(criterio, raiz)
+        ok = (corrida["returncode"] == corrida["esperado"]
+              and corrida["stdout_esperado"] in corrida["stdout"])
+        return ok, (f"exit={corrida['returncode']} esperado={corrida['esperado']}; "
+                    f"stdout {'con' if ok else 'sin'} lo esperado")
     raise ValueError(f"tipo de criterio fuera del catalogo cerrado: {tipo!r}")
 
 
@@ -454,3 +462,259 @@ def herramienta_volatil(regla, objetivo, contexto):
     if faltantes:
         return _con_rechazo(regla, VIOLACION, "herramientas volatiles ausentes: " + ", ".join(faltantes))
     return _aprobado(regla, "herramientas volatiles presentes: " + ", ".join(exigidas))
+
+
+# ------------------------------------------- v2.1: la cerradura de entrega
+
+# Gramatica cerrada de la ficha (v2.1, C-06): 4 tipos vigentes + sentencia_python.
+TIPOS_CRITERIO = ("presencia", "ausencia", "test_existente", "inventario", "sentencia_python")
+
+# Esquema cerrado de la sentencia (D3): campos fijos; el banco ejecuta lo congelado.
+CAMPOS_SENTENCIA = ("id", "descripcion", "cd", "codigo", "stdout_esperado", "codigo_retorno_esperado")
+
+# Catalogo cerrado de disparadores de portabilidad (GH-24; familias v8.0).
+DISPARADORES_PORTABILIDAD = ("chmod", "st_mode", "0600", "0o600", "0400", "0o400", "/home/",
+                             "C:\\Users\\", "socket", "urlopen", "localhost", "127.0.0.1")
+
+# Catalogo cerrado de maquinaria de mundo portable (GH-24: exencion por fichero).
+MAQUINARIA_PORTABLE = ("tmp_path", "monkeypatch", "skipif", "pytest.mark.skip",
+                       "platform.system", "os.name", "sys.platform")
+
+
+def validar_esquema_sentencia(sentencia):
+    """Esquema sentencia_python (D3): campos fijos, codigo '-c <cod>' | '-m <mod>' | '<ruta.py>', retorno entero."""
+    if not isinstance(sentencia, dict): raise ValueError("la sentencia no es un mapa del esquema sentencia_python")
+    faltantes = [c for c in CAMPOS_SENTENCIA if sentencia.get(c) in (None, "")]
+    if faltantes: raise ValueError("sentencia fuera del esquema, faltan: " + ", ".join(faltantes))
+    ident, codigo = str(sentencia["id"]), str(sentencia["codigo"])
+    if not (codigo.startswith("-c ") or codigo.startswith("-m ") or codigo.split()[0].endswith(".py")):
+        raise ValueError(f"{ident}: codigo debe ser '-c <codigo>', '-m <modulo>' o '<ruta.py>'")
+    try:
+        esperado = int(sentencia["codigo_retorno_esperado"])
+    except (TypeError, ValueError): raise ValueError(f"{ident}: codigo_retorno_esperado debe ser entero")
+    return {"id": ident, "cd": str(sentencia["cd"]), "codigo": codigo,
+            "stdout_esperado": str(sentencia["stdout_esperado"]), "esperado": esperado}
+
+
+def _ejecutar_sentencia(sentencia, raiz):
+    """Ejecuta UNA sentencia congelada: cwd=raiz+cd; '-c' compilada antes (sin comillas externas)."""
+    s = validar_esquema_sentencia(sentencia)
+    cwd = os.path.join(str(raiz), s["cd"])
+    if s["codigo"].startswith("-c "):
+        cuerpo = s["codigo"][3:].strip()
+        if len(cuerpo) >= 2 and cuerpo[0] == cuerpo[-1] and cuerpo[0] in "\"'":
+            cuerpo = cuerpo[1:-1]
+        compile(cuerpo, f"<sentencia {s['id']}>", "exec")
+        argv = [sys.executable, "-c", cuerpo]
+    else:
+        argv = [sys.executable] + shlex.split(s["codigo"])
+    corrida = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=600)
+    return {"id": s["id"], "returncode": corrida.returncode, "stdout": corrida.stdout,
+            "stderr": corrida.stderr, "esperado": s["esperado"], "cwd": cwd,
+            "stdout_esperado": s["stdout_esperado"]}
+
+
+def sentencias_ejecutables(regla, objetivo, contexto=None):
+    """GH-22 (banco de ensayo): cada sentencia se COMPILA y se EJECUTA (cwd=raiz+cd,
+    retorno y stdout esperados) antes de embarcar; fallo = VIOLACION con la culpable.
+    Cierra v8.0 (TypeError P('ruta'), literal b'C:\\Users\\')."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    sentencias = params.get("sentencias") or []
+    if not raiz or not sentencias:
+        raise ValueError("sentencias_ejecutables exige params {'sentencias': [...]} y contexto {'raiz': ruta}")
+    falladas = []
+    for s in sentencias:
+        try:
+            corrida = _ejecutar_sentencia(s, raiz)
+        except (ValueError, SyntaxError) as exc: falladas.append(f"{s.get('id', '?')} (esquema/compilacion: {exc})"); continue
+        except subprocess.TimeoutExpired: falladas.append(f"{s.get('id', '?')} (tiempo agotado en el banco)"); continue
+        if corrida["returncode"] != corrida["esperado"]:
+            falladas.append(f"{corrida['id']} (rc={corrida['returncode']} esperado={corrida['esperado']}; stdout: {corrida['stdout'].strip() or 'vacio'})")
+        elif corrida["stdout_esperado"] not in corrida["stdout"]: falladas.append(f"{corrida['id']} (stdout sin lo esperado: {corrida['stdout_esperado']!r})")
+    if falladas:
+        return _con_rechazo(regla, VIOLACION, "(banco: " + _resumir(falladas) + ")")
+    return _aprobado(regla, f"{len(sentencias)} sentencias compiladas y corridas en el banco")
+
+
+def _rutas_citadas(codigo):
+    """Rutas citadas (GH-23): '-c' -> tokens con '/' del cuerpo; '-m'/fichero -> palabras con '/'."""
+    citadas = []
+    if codigo.startswith("-c "):
+        for token in re.findall(r"[\w][\w\-./\\]*", codigo[3:]):
+            if "/" in token and not token.startswith("/") and "://" not in token and "//" not in token:
+                citadas.append(token)
+        return citadas
+    for palabra in shlex.split(codigo):
+        if not palabra.startswith("-") and ("/" in palabra or "\\" in palabra):
+            citadas.append(palabra.replace("\\", "/"))
+    return citadas
+
+
+def portabilidad_sentencias(regla, objetivo, contexto=None):
+    """GH-23: cada comando trae su propio mundo -- cd declarado y existente, y toda
+    ruta citada existe bajo raiz+cd. Cierra v7.1 (prefijos) y v8.0 (P1-P5 sin cd)."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    sentencias = params.get("sentencias") or []
+    if not raiz or not sentencias:
+        raise ValueError("portabilidad_sentencias exige params {'sentencias': [...]} y contexto {'raiz': ruta}")
+    falladas = []
+    for cruda in sentencias:
+        try:
+            s = validar_esquema_sentencia(cruda)
+        except ValueError as exc: falladas.append(str(exc)); continue
+        mundo = os.path.join(str(raiz), s["cd"])
+        if not os.path.isdir(mundo): falladas.append(f"{s['id']} (cd inexistente: {s['cd']})"); continue
+        ausentes = [r for r in _rutas_citadas(s["codigo"]) if not os.path.exists(os.path.join(mundo, r))]
+        if ausentes: falladas.append(f"{s['id']} (rutas ausentes en su mundo: " + ", ".join(ausentes) + ")")
+    if falladas:
+        return _con_rechazo(regla, VIOLACION, "(" + _resumir(falladas) + ")")
+    return _aprobado(regla, f"{len(sentencias)} sentencias con su propio mundo")
+
+
+def _conjunto_de_codigo(ruta):
+    """(conjunto AST, texto) de un fichero: strings/nombres/atributos + texto."""
+    with open(ruta, "r", encoding="utf-8") as manejador:
+        texto = manejador.read()
+    conjunto = set()
+    for nodo in ast.walk(ast.parse(texto)):
+        if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
+            conjunto.add(nodo.value)
+        elif isinstance(nodo, (ast.Name, ast.Attribute, ast.arg)):
+            conjunto.add(str(getattr(nodo, "id", None) or getattr(nodo, "attr", None) or getattr(nodo, "arg", None)))
+        elif isinstance(nodo, (ast.Import, ast.ImportFrom)) and getattr(nodo, "module", None):
+            conjunto.add(str(nodo.module))
+    return conjunto, texto
+
+
+def portabilidad_tests(regla, objetivo, contexto=None):
+    """GH-24: todo test declara sus mundos -- AST de params {'rutas': [...]} con catalogo
+    CERRADO de disparadores; el disparador exige maquinaria de mundo portable en el fichero."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    rutas = [str(r) for r in params.get("rutas") or []]
+    if not raiz or not rutas:
+        raise ValueError("portabilidad_tests exige params {'rutas': [...]} y contexto {'raiz': ruta}")
+    falladas = []
+    for relativa in rutas:
+        for nombre in sorted(os.listdir(os.path.join(str(raiz), relativa))):
+            if not nombre.endswith(".py"): continue
+            conjunto, texto = _conjunto_de_codigo(os.path.join(str(raiz), relativa, nombre))
+            disparadores = [d for d in DISPARADORES_PORTABILIDAD if d in conjunto or d in texto]
+            if disparadores and not any(m in texto for m in MAQUINARIA_PORTABLE):
+                falladas.append(f"{relativa}/{nombre} (sin mundo portable: " + ", ".join(disparadores) + ")")
+    if falladas:
+        return _con_rechazo(regla, VIOLACION, "(" + _resumir(falladas) + ")")
+    return _aprobado(regla, f"tests portables ({len(rutas)} carpetas, catalogo cerrado)")
+
+
+def diagnostico_salida(regla, objetivo, contexto=None):
+    """GH-25: el fallo habla por stdout -- exit 0 emite 'OK ...' (y stdout_esperado con OK);
+    al fallar el diagnostico es visible en stdout, nunca solo stderr (informe ciego PS 5.1)."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    sentencias = params.get("sentencias") or []
+    if not raiz or not sentencias:
+        raise ValueError("diagnostico_salida exige params {'sentencias': [...]} y contexto {'raiz': ruta}")
+    falladas = []
+    for cruda in sentencias:
+        try:
+            corrida = _ejecutar_sentencia(cruda, raiz)
+        except (ValueError, SyntaxError) as exc: falladas.append(str(exc)); continue
+        except subprocess.TimeoutExpired: falladas.append(f"{cruda.get('id', '?')} (tiempo agotado en el banco)"); continue
+        ident = str(cruda.get("id", "?"))
+        if corrida["returncode"] != corrida["esperado"]:
+            if not corrida["stdout"].strip(): falladas.append(f"{ident} (fallo con diagnostico solo en stderr)")
+        elif "OK" not in corrida["stdout"] or "OK" not in corrida["stdout_esperado"]:
+            falladas.append(f"{ident} (exit 0 sin contrato OK en stdout o esperado)")
+    if falladas:
+        return _con_rechazo(regla, VIOLACION, "(" + _resumir(falladas) + ")")
+    return _aprobado(regla, f"contrato de salida cumplido ({len(sentencias)} sentencias)")
+
+
+def leccion_promovida(regla, objetivo, contexto=None):
+    """GH-26: toda leccion se promueve o queda en el panel -- lee params {'registro': ...,
+    'destinos_validos': [...]} y exige campo destino por leccion ('### LXXX') del catalogo."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    registro = str(params.get("registro") or "")
+    destinos = [str(d) for d in params.get("destinos_validos") or []]
+    if not raiz or not registro or not destinos:
+        raise ValueError("leccion_promovida exige params {'registro': ..., 'destinos_validos': [...]} y contexto {'raiz': ruta}")
+    with open(os.path.join(str(raiz), registro), "r", encoding="utf-8") as manejador:
+        texto = manejador.read()
+    bloques = re.split(r"^### ", texto, flags=re.M)[1:]
+    if not bloques: return _con_rechazo(regla, VIOLACION, "(registro de lecciones vacio o ilegible)")
+    sin_destino, destino_malo = [], []
+    for bloque in bloques:
+        ident = (bloque.splitlines() or ["?"])[0].strip()
+        coincide = re.search(r"\*\*destino:\*\*\s*([A-Za-z_]+)", bloque)
+        if not coincide: sin_destino.append(ident)
+        elif coincide.group(1).strip() not in destinos: destino_malo.append(f"{ident}={coincide.group(1)}")
+    if sin_destino or destino_malo:
+        partes = ([f"sin destino: {_resumir(sin_destino)}"] if sin_destino else []) \
+            + ([f"fuera de catalogo: {_resumir(destino_malo)}"] if destino_malo else [])
+        return _con_rechazo(regla, VIOLACION, "(" + "; ".join(partes) + ")")
+    return _aprobado(regla, f"{len(bloques)} lecciones con destino del catalogo")
+
+
+def portabilidad_rutas(regla, objetivo, contexto=None):
+    """GH-06b (promovida): toda ruta de fichero citada en params {'rutas_ps1': [...],
+    'inventario': ..., 'exentos': [...]} existe en el inventario (manifiesto + arbol)."""
+    del objetivo
+    params = regla.get("params") or {}
+    raiz = (contexto or {}).get("raiz")
+    rutas_ps1 = [str(r) for r in params.get("rutas_ps1") or []]
+    inventario = str(params.get("inventario") or "")
+    if not raiz or not rutas_ps1 or not inventario:
+        raise ValueError("portabilidad_rutas exige params {'rutas_ps1': [...], 'inventario': ...} y contexto {'raiz': ruta}")
+    disponibles = set(_rutas_de_inventario(os.path.join(str(raiz), inventario)))
+    disponibles.add(inventario.replace("\\", "/"))  # el manifiesto viaja dentro del zip (v7.7)
+    disponibles.update(_arbol_entrega(str(raiz)))
+    nombres = {os.path.basename(ruta) for ruta in disponibles}
+    exentos = [str(e) for e in params.get("exentos") or []]
+    falladas = []
+    for relativa in rutas_ps1:
+        with open(os.path.join(str(raiz), relativa), "r", encoding="utf-8", errors="replace") as m:
+            texto = m.read()
+        for token in re.findall(r"[\w][\w\-.]*\.(?:ps1|py|md|txt|yaml|yml|json|sh|tpl|cfg)\b", texto):
+            normalizado = token.replace("\\", "/")
+            if any(e in normalizado for e in exentos) or any(s in normalizado for s in ("$", "*", "<<", "{")):
+                continue
+            if normalizado not in disponibles and normalizado not in nombres:
+                falladas.append(f"{relativa}: {normalizado}")
+    if falladas:
+        return _con_rechazo(regla, VIOLACION, "(rutas citadas fuera del inventario: " + _resumir(falladas) + ")")
+    return _aprobado(regla, f"rutas citadas dentro del inventario ({len(rutas_ps1)} ps1)")
+
+
+def _rutas_de_inventario(ruta_inventario):
+    """Rutas de un manifiesto SHA256 (lineas '<hash>  <ruta>'); vacio si ausente."""
+    if not os.path.exists(ruta_inventario):
+        return []
+    rutas = []
+    with open(ruta_inventario, "r", encoding="utf-8") as manejador:
+        for linea in manejador:
+            coincide = re.match(r"^([0-9a-f]{64})\s+(.+)$", linea.strip())
+            if coincide: rutas.append(coincide.group(2).strip())
+    return rutas
+
+
+def _arbol_entrega(raiz):
+    """Arbol real de entrega: walk sin .git/cache/canales, sin manifiesto ni audit.log."""
+    excluidos = {".git", "__pycache__", ".pytest_cache", "download", "upload"}
+    ficheros_fuera = {"MANIFIESTO_ENTREGA.txt", "guardrails/audit.log"}
+    rutas = []
+    for base, carpetas, ficheros in os.walk(raiz):
+        carpetas[:] = [c for c in carpetas if c not in excluidos]
+        for nombre in ficheros:
+            relativa = os.path.relpath(os.path.join(base, nombre), raiz).replace(os.sep, "/")
+            if relativa not in ficheros_fuera:
+                rutas.append(relativa)
+    return sorted(rutas)

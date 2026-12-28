@@ -41,7 +41,6 @@ CASOS_MINIMOS = {
     "GH-21": (None, {}),
 }
 
-
 def _caso_gh04(regla_por_id, tmp_path):
     existente = "historia\n"
     protegido = tmp_path / "worklog_EP.md"
@@ -73,7 +72,26 @@ def _caso_gh21(tmp_path, monkeypatch):
     return None, {}
 
 
-@pytest.mark.parametrize("regla_id", [f"GH-{numero:02d}" for numero in range(1, 22)])
+def _caso_banco(regla, tmp_path):
+    """Sentencias sinteticas hermeticas: el banco real (S-01..S-03) no se anida dentro de pytest."""
+    (tmp_path / "holamundo.py").write_text("print('OK mundo')\n", encoding="utf-8")
+    sentencias = [
+        {"id": "T-S1", "descripcion": "saludo inline", "cd": ".",
+         "codigo": "-c \"print('OK sintetico')\"", "stdout_esperado": "OK sintetico",
+         "codigo_retorno_esperado": 0},
+        {"id": "T-S2", "descripcion": "fichero propio", "cd": ".",
+         "codigo": "holamundo.py", "stdout_esperado": "OK mundo",
+         "codigo_retorno_esperado": 0},
+    ]
+    regla = dict(regla)
+    regla["params"] = dict(regla.get("params") or {}, sentencias=sentencias)
+    return regla, None, {"raiz": str(tmp_path)}
+
+
+@pytest.mark.parametrize("regla_id", ([f"GH-{numero:02d}" for numero in range(1, 7)]
+                                      + ["GH-06b"]
+                                      + [f"GH-{numero:02d}" for numero in range(7, 22)]
+                                      + [f"GH-{numero:02d}" for numero in range(22, 27)]))
 def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, ruta_raiz, monkeypatch):
     regla = regla_por_id(regla_id)
     # el despacho no lanza KeyError: el validador declarado existe en validators.py
@@ -93,6 +111,10 @@ def test_despacho_y_caso_minimo_de_cada_regla(regla_por_id, regla_id, tmp_path, 
         objetivo, contexto = _caso_gh20(regla, tmp_path, monkeypatch)
     elif regla_id == "GH-21":
         objetivo, contexto = _caso_gh21(tmp_path, monkeypatch)
+    elif regla_id in ("GH-22", "GH-23", "GH-25"):
+        regla, objetivo, contexto = _caso_banco(regla, tmp_path)
+    elif regla_id in ("GH-24", "GH-26", "GH-06b"):
+        objetivo, contexto = None, {"raiz": ruta_raiz}
     else:
         objetivo, contexto = CASOS_MINIMOS[regla_id]
     veredicto = engine.validar(regla, objetivo, contexto)

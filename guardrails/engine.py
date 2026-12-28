@@ -27,12 +27,17 @@ import subprocess
 import sys
 from datetime import datetime
 
-from validators import (OK, DUDA, ERROR_TECNICO, VIOLACION, Veredicto,
-                        calidad_estatica, comparacion_inventario,
+from validators import (OK, DUDA, ERROR_TECNICO, VIOLACION, CAMPOS_SENTENCIA,
+                        TIPOS_CRITERIO, Veredicto, _arbol_entrega,
+                        _rutas_de_inventario, calidad_estatica,
+                        comparacion_inventario, diagnostico_salida,
                         ejecutar_todos_los_criterios, ejecucion_criterios,
                         evidencia_requerida, guardia_comando, guardia_ruta,
-                        herramienta_volatil, patron_advertencia, perimetro_grafo,
-                        registro_encendido, trazabilidad_registro)
+                        herramienta_volatil, leccion_promovida,
+                        patron_advertencia, perimetro_grafo,
+                        portabilidad_rutas, portabilidad_sentencias,
+                        portabilidad_tests, registro_encendido,
+                        sentencias_ejecutables, trazabilidad_registro)
 
 VALIDADORES = {
     "guardia_ruta": guardia_ruta,
@@ -46,6 +51,12 @@ VALIDADORES = {
     "perimetro_grafo": perimetro_grafo,
     "registro_encendido": registro_encendido,
     "herramienta_volatil": herramienta_volatil,
+    "sentencias_ejecutables": sentencias_ejecutables,
+    "portabilidad_sentencias": portabilidad_sentencias,
+    "portabilidad_tests": portabilidad_tests,
+    "diagnostico_salida": diagnostico_salida,
+    "leccion_promovida": leccion_promovida,
+    "portabilidad_rutas": portabilidad_rutas,
 }
 
 CAMPOS_OBLIGATORIOS = ("id", "nh", "descripcion", "clase", "validador", "rechazo")
@@ -203,12 +214,16 @@ def verificar_hash_registro(ruta_yaml, hash_esperado):
 ORDEN_PUERTA = {
     "pre": ["GH-12", "GH-13", "GH-15", "GH-18", "GH-19"],
     "final": ["GH-12", "GH-13", "GH-14", "GH-15", "GH-16", "GH-17", "GH-18", "GH-19"],
+    "embarque": ["GH-22", "GH-23", "GH-24", "GH-25", "GH-26", "GH-06", "GH-06b",
+                 "GH-07", "GH-17"],
 }
 
 
 def _cargar_ficha(ruta_ficha, hash_ficha):
     """Carga la ficha congelada con verificacion de firma (E2 de la ficha) y
-    estructura minima: items con id y criterios (E3 de la ficha)."""
+    valida la GRAMATICA al cargar (E1/E2, v2.1 C-06): todo criterio dentro del
+    catalogo cerrado y toda sentencia_python con sus campos fijos; ficha
+    alterada o fuera de gramatica -> ErrorRegistroInvalido (fail-closed)."""
     if hash_ficha and not verificar_hash_registro(ruta_ficha, hash_ficha):
         raise ErrorRegistroInvalido("el hash de la ficha no coincide (E2): ficha alterada tras congelarse")
     ficha = _cargar_yaml(ruta_ficha)
@@ -219,6 +234,15 @@ def _cargar_ficha(ruta_ficha, hash_ficha):
             raise ErrorRegistroInvalido("item de ficha sin 'id'")
         if not isinstance(item.get("criterios"), list):
             raise ErrorRegistroInvalido(f"item {item.get('id')}: sin lista 'criterios'")
+        for criterio in item["criterios"]:
+            tipo = str(criterio.get("tipo") or "") if isinstance(criterio, dict) else ""
+            if tipo not in TIPOS_CRITERIO:
+                raise ErrorRegistroInvalido(f"item {item.get('id')}: tipo fuera del catalogo cerrado: {tipo!r}")
+            if tipo == "sentencia_python":
+                faltantes = [c for c in CAMPOS_SENTENCIA if criterio.get(c) in (None, "")]
+                if faltantes:
+                    raise ErrorRegistroInvalido(f"item {item.get('id')}: sentencia_python incompleta, faltan: "
+                                                + ", ".join(faltantes))
     return ficha
 
 
@@ -246,6 +270,15 @@ def _contexto_de_regla(regla, ficha, raiz, evidencias, modificados):
         return _cargar_yaml(ruta), {"ficha": ficha}
     if nombre == "ejecucion_criterios":
         return None, {"ficha": ficha, "raiz": raiz}
+    if nombre == "comparacion_inventario":  # GH-06 en embarque: manifiesto vs arbol
+        inventario = params.get("inventario")
+        if not inventario:
+            raise ValueError("comparacion_inventario en puerta exige params 'inventario'")
+        return None, {"esperadas": _rutas_de_inventario(os.path.join(raiz, str(inventario))),
+                      "presentes": _arbol_entrega(raiz)}
+    if nombre in ("sentencias_ejecutables", "portabilidad_sentencias", "portabilidad_tests",
+                  "diagnostico_salida", "leccion_promovida", "portabilidad_rutas"):
+        return None, {"raiz": raiz}
     if nombre == "calidad_estatica":
         return None, {"raiz": raiz}
     if nombre == "perimetro_grafo":
@@ -379,9 +412,9 @@ def main(argv=None):
                         help="ficha de conciliacion congelada (puerta v1.9)")
     parser.add_argument("--hash-ficha", default=None,
                         help="SHA256 esperado de la ficha congelada (E2 de la ficha)")
-    parser.add_argument("--fase", default="pre", choices=["pre", "final"],
-                        help="fase de la puerta: pre (Gauntlet por elemento) o "
-                             "final (puerta de empaquetado)")
+    parser.add_argument("--fase", default="pre", choices=["pre", "final", "embarque"],
+                        help="fase de la puerta: pre (Gauntlet por elemento), final "
+                             "(puerta de empaquetado) o embarque (banco de ensayo, v2.1)")
     parser.add_argument("--evidencias", default=None,
                         help="fichero de evidencias mecanicas (p. ej. critico_subagente)")
     parser.add_argument("--raiz", default=None,
@@ -399,8 +432,8 @@ def main(argv=None):
         print(f"GUARDRAILS [ERROR_TECNICO] no se pudo leer el registro: {exc}")
         return 2
     if args.ficha:
-        if args.fase == "final" and not args.evidencias:
-            print("GUARDRAILS [ERROR_TECNICO] --fase final exige --evidencias (fail-closed)")
+        if args.fase in ("final", "embarque") and not args.evidencias:
+            print("GUARDRAILS [ERROR_TECNICO] --fase final/embarque exige --evidencias (fail-closed)")
             return 2
         raiz = args.raiz or os.path.join(os.path.dirname(os.path.abspath(args.rules)), "..")
         evidencias = _cargar_yaml(args.evidencias).get("evidencias") if args.evidencias else None

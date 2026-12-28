@@ -1,0 +1,261 @@
+# FICHA DE CONCILIACION CONGELADA -- estrategia v2.1 (meta-proyecto)
+# Sede canonica: guardrails/registros/registro_conciliacion_<proyecto>_<ciclo>.yaml (L015).
+# CONGELADA 2026-12-26 (S141, trace 1a2ba2d0926085fd) por veredicto del Director:
+#   (a) APROBACION D1-D5 CON LAS PRECISIONES DEL EP y SECUENCIA A (ciclo dedicado de la
+#       estrategia -> v2.1; CZAI hereda al distribuir guardrails/ en su siguiente ciclo, nada
+#       implementa ahora -- un dato, un dueño).
+#   (b) CONDICION DE CIERRE CUMPLIDA: vision integral del proceso asentada ANTES de congelar
+#       (sede: meta/vision_integral_proceso_v2.1.md; la evolucion normas -> hooks -> Gauntlet ->
+#       cerradura; la premisa fundamental: todo lo que se implemente responde a un plan que vino
+#       de una especificacion que garantiza que todo lo conciliado se implemento con todas las
+#       garantias que exige el metodo; garantia por codigo, no por voluntad del agente y su LLM).
+#   (c) PRECISIONES APROBADAS: GH-26 con validador (la alternativa dejaba la promocion de
+#       lecciones a la voluntad del agente); panel_estado.py integrado DENTRO del guardián del
+#       despertar (sin VERDE no hay panel; hereda el fail-closed de GH-20); re-umbral de calidad
+#       GH-18 conciliado en C-07 (520 -> 720 max_lineas_modulo); orden interno gramatica-primero
+#       (la gramatica de la ficha 4->5 tipos ANTES del banco que la ejecuta).
+#   Fuente: propuesta_cerradura_entrega_garantia_mecanica_v1.0.md del agente CZAI (solicitante;
+#   pedido de origen del Director trace 1a2b82627e0269f9; estudio EP trace 1a2b8382916b5401 con
+#   verificacion mecanica contra GitHub -- firma ficha CZAI v8.1 261a7937 exacta, GH-01..GH-21
+#   vigentes, embarque/sentencia_python/panel_estado ausentes = lo que esta ficha ANADE).
+#   La ficha v2.0 (firma
+#   a080ed006a998060d953a76a8aeef7cf568afd7ecc4449403f30e7f5710c9e9c) queda HISTORICA; su cadena
+#   de conciliacion (C-00..C-08 de la v2.0: GH-20, GH-21, alcance completo, octavo elemento,
+#   plantilla subagente, pasada SOL-04..14, jerarquia M4/sentencia, version 2.0) permanece VIGENTE
+#   como canon ya implementado (Gauntlet 54/54, commit 22378c9). La firma SHA256 de ESTE fichero
+#   la asentara la especificacion v2.1 (GH-12) y el motor la verifica al cargar (--hash-ficha,
+#   fail-closed E1/E2).
+# Gramatica cerrada: los criterios de ESTA ficha SOLO usan los 4 tipos vigentes (presencia |
+#   ausencia | test_existente | inventario). La decision C-06 amplia la gramatica para las
+#   fichas FUTURAS con el quinto tipo sentencia_python (manifiesto de sentencias congelado);
+#   su implementacion es obra de esta entrega (I), no condicion de esta ficha.
+version_ficha: "1.1"
+proyecto: estrategia
+ciclo: "2.1"
+congelada: "2026-12-26"
+espec: "meta/spec_estrategia_v2.1.md"
+plan: "meta/plan_estrategia_v2.1.md"
+veredictos: "guardrails/registros/veredicto_gauntlet_estrategia_v2.1.yaml"
+evidencias: "guardrails/registros/evidencias_estrategia_v2.1.yaml"
+grafo:
+  - "MANIFIESTO_ENTREGA.txt"
+  - "agent-context/contrato.md"
+  - "agent-context/dcepi.md"
+  - "agent-context/entorno.md"
+  - "agent-context/herramientas.md"
+  - "agent-learn/anti_patrones.md"
+  - "agent-learn/lecciones_aprendidas.md"
+  - "agent-learn/patrones_recurrentes.md"
+  - "agent-learn/preferencias_director.md"
+  - "guardrails/README.md"
+  - "guardrails/engine.py"
+  - "guardrails/empaquetador.py"
+  - "guardrails/hooks"
+  - "guardrails/install.ps1"
+  - "guardrails/install.sh"
+  - "guardrails/panel_estado.py"
+  - "guardrails/registros"
+  - "guardrails/registros/registro_conciliacion_estrategia_v2.1.yaml"
+  - "guardrails/registros/veredicto_gauntlet_estrategia_v2.1.yaml"
+  - "guardrails/registros/evidencias_estrategia_v2.1.yaml"
+  - "guardrails/rules.yaml"
+  - "guardrails/tests"
+  - "guardrails/validators.py"
+  - "meta/historial_versiones.md"
+  - "meta/plan_estrategia_v2.1.md"
+  - "meta/spec_estrategia_v2.1.md"
+  - "meta/vision_integral_proceso_v2.1.md"
+  - "plantillas/plantilla_baremo_estrategico.md"
+  - "plantillas/plantilla_prompt_subagente_dcepi.md"
+  - "plantillas/worklog_template.md"
+  - "premisa_respuesta.md"
+  - "prompt_arranque.md"
+  - "update_estrategia.ps1"
+  - "worklog_EP.backup.md"
+  - "worklog_EP.md"
+items:
+  - id: C-00
+    decision: "Sello de gobierno de la v2.1: el Director aprueba D1-D5 con las precisiones del EP y la SECUENCIA A (ciclo dedicado del EP; CZAI hereda, nada implementa ahora), CON LA CONDICION de asentar antes del cierre la VISION INTEGRAL del proceso -- cumplida: meta/vision_integral_proceso_v2.1.md (cuatro generaciones de garantia: normas -> hooks -> Gauntlet -> cerradura; mapa de la cadena eslabon por eslabon con el unico eslabon abierto que esta entrega cierra: el empaquetado; premisas con su dueño mecanico; un dato, un dueño; regla de puerta unica: toda garantia nueva entra por la conciliacion). Version del ciclo: 2.1 (continuacion mayor de la 2.0, secuencias A aprobada con la propuesta CZAI que la cita)."
+    criterios:
+      - tipo: presencia
+        objetivo: "worklog_EP.md"
+        patron: "1a2ba2d0926085fd"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/vision_integral_proceso_v2.1.md"
+        patron: "cerradura"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/vision_integral_proceso_v2.1.md"
+        patron: "Gauntlet"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-01
+    decision: "Banco de ensayo (Capa 1, D2, GH-22): fase nueva --fase embarque del motor; regla GH-22 sentencias_ejecutables -- toda sentencia python -c que viaja en el ps1 de la entrega se COMPILA (compile) y se EJECUTA en el banco (cwd=repo, exit 0, stdout 'OK ...') ANTES de crear el zip; cualquier fallo bloquea el embarque (fail-closed, rechazo completo {accion, mensaje, remediacion}). Cierra la familia: v8.0 TypeError import pathlib as P, literal b'C:\\Users'."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-22"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "sentencias_ejecutables"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "sentencias_ejecutables"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/engine.py"
+        patron: "embarque"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-02
+    decision: "Portabilidad de lo que viaja (Capa 1, GH-23 + GH-24 + GH-25; la mitad viajera se ensaya aqui, no se estrena alla): GH-23 portabilidad_sentencias -- cada comando trae prefijo cd propio y toda ruta citada existe en el inventario del zip (GH-06b promovida a regla permanente); GH-24 portabilidad_tests -- analisis AST con catalogo cerrado de disparadores (chmod/stat/0600, rutas del arbol vivo del sandbox, servicios encendidos): la presencia del disparador exige rama dual Windows o skip honesto con motivo; GH-25 diagnostico_salida -- ninguna sentencia depende del stderr para su diagnostico: emite 'OK ...' en stdout y exit 1 al fallar (evita el informe ciego de PowerShell 5.1). Cierra la familia: v7.1 prefijos, v7.1.2 PYTHONPATH, v8.0 P1-P5 sin cd, chmod 0600, layout del sandbox, servicios ON."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-23"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-24"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-25"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-06b"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "portabilidad_tests"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "diagnostico_salida"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-03
+    decision: "La cerradura en el empaquetado (Capa 2, D2, el corazon): paso 0 obligatorio de I.3.a -- el empaquetador de la entrega invoca al motor con --fase embarque y la ficha congelada ANTES de crear el zip; sin VERDE, el zip NO SE CREA (fail-closed en la fuente; la garantia vive cableada en el unico camino que produce entregas, no en la memoria del agente). La plantilla del ps1 (12 pasos, v1.2) NO cambia (congelada por el Director; contrato R6: solo marcadores); en la PC del Director la bateria pasa a ser re-ejecucion de lo ya ensayado; la sentencia del Director sigue siendo el acto soberano y la ultima palabra."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/empaquetador.py"
+        patron: "embarque"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "sin verde no hay zip"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "12 pasos"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "plantillas/plantilla_script_entrega_proyecto.ps1"
+        patron: "embarque"
+        esperado: 0
+  - id: C-04
+    decision: "Promocion de lecciones (Capa 1, D4, GH-26): regla GH-26 leccion_promovida -- el registro de lecciones (agent-learn/lecciones_aprendidas.md) lleva campo destino por leccion derivada de un defecto real (regla | criterio | chequeo | pendiente); las 'pendiente' se imprimen en el panel de apertura en cada respuesta hasta decision del Director; el validador del motor comprueba que ninguna leccion quede sin destino. La promocion sigue siendo humana (decision del Director, coherente con E4). Cierra la familia: L005 sabida desde v1.1 y violada igual en v8.0."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "GH-26"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "leccion_promovida"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "agent-learn/lecciones_aprendidas.md"
+        patron: "destino"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-05
+    decision: "Panel desde el registro (Capa 4, D5 + precision del EP aprobada): panel_estado.py genera el bloque de estado del panel de apertura LEYENDO los registros (rules.yaml vigente, ficha congelada, lecciones con su campo destino, _encendido.json) en vez de reconstruirlo de memoria; vive DENTRO del guardián del despertar -- el encendido lo ejecuta como parte de su veredicto: sin VERDE no hay panel ni trabajo (hereda el fail-closed de GH-20); el panel impreso hace visible el estado (reglas vigentes, lecciones pendientes, encendido), no sustituye la lectura normativa ni la narrativa del agente; contrato de impresion conciliado en la spec."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/panel_estado.py"
+        patron: "rules.yaml"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "guardrails/panel_estado.py"
+        patron: "_encendido"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "prompt_arranque.md"
+        patron: "panel_estado"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "panel"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-06
+    decision: "Sentencias como datos (Capa 3, D3, cura de raiz): la gramatica cerrada de la ficha se amplia con el quinto tipo sentencia_python con campos fijos {id, descripcion, cd, codigo o ruta, stdout esperado, codigo de retorno esperado}; el manifiesto de sentencias viaja CONGELADO con SHA256 dentro de la ficha (igual que los criterios hoy); el motor valida el esquema al cargar (fail-closed E1/E2: campo ausente o fuera de catalogo = ficha rechazada) y el banco ejecuta las sentencias congeladas, NUNCA una re-interpretacion del agente. ORDEN INTERNO (precision aprobada): primero la gramatica, despues el banco que la ejecuta. Consecuencia del diseño: las sentencias se DECLARAN en la conciliacion (C) y dejan de escribirse como texto libre en I -- lo que corre en la PC del Director es lo que el Director aprobo."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/validators.py"
+        patron: "sentencia_python"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "sentencia_python"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "manifiesto de sentencias"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-07
+    decision: "Calidad estatica re-conciliada (precision del EP aprobada por el Director): con 5 validadores nuevos, validators.py superara el umbral vigente max_lineas_modulo 520 (456 lineas hoy); el nuevo umbral max_lineas_modulo se FIJA en 720 (GH-18) dentro de esta entrega; los demas umbrales (max_lineas_funcion 60, max_parametros 7, max_decisiones_funcion 20) NO cambian; engine.py permanece dentro del umbral. La obra nueva NO comprime codigo para caber: el umbral se concilia, no se esquiva."
+    criterios:
+      - tipo: presencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "max_lineas_modulo: 720"
+        esperado: 1
+      - tipo: ausencia
+        objetivo: "guardrails/rules.yaml"
+        patron: "max_lineas_modulo: 520"
+        esperado: 0
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "720"
+        esperado: 1
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"
+  - id: C-08
+    decision: "Esta evolucion es la estrategia v2.1 (secuencia A): artefactos del ciclo -- spec v2.1, plan v2.1, vision integral, historial actualizado, ficha congelada y firmada, veredicto y evidencias del Gauntlet; I-close con AUTOVERIFICACION: la fase embarque del motor corre en VERDE sobre el PROPIO empaquetado de la entrega v2.1 (el motor se autoverifica: sus reglas corren sobre su propio paquete); la entrega viaja por el flujo oficial y su ultima palabra es la sentencia de actualizacion del Director (jerarquia C-06 de la v2.0, vigente); CZAI hereda la cerradura al distribuir guardrails/ en su siguiente ciclo (octavo elemento, C-03 de la v2.0, vigente)."
+    criterios:
+      - tipo: presencia
+        objetivo: "meta/historial_versiones.md"
+        patron: "v2.1"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "autoverificacion"
+        esperado: 1
+      - tipo: presencia
+        objetivo: "meta/spec_estrategia_v2.1.md"
+        patron: "sentencia de actualizacion"
+        esperado: 1
+      - tipo: inventario
+        ruta: "guardrails/registros/registro_conciliacion_estrategia_v2.1.yaml"
+      - tipo: test_existente
+        comando: "python3 -m pytest guardrails/tests -q"
+        esperado: "exit_0"

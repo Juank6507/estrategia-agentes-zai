@@ -1,0 +1,26 @@
+# EVIDENCIAS MECANICAS DEL CICLO -- estrategia v2.1 (consumidas por la puerta --fase final y --fase embarque)
+version_evidencias: "1.0"
+proyecto: estrategia
+ciclo: "2.1"
+evidencias:
+  gauntlet_verde:
+    presente: true
+    fuente: "puerta --fase pre exit 0 (GH-12 citacion 51 ids, GH-13 cobertura 42, GH-15 con 42/42 criterios ejecutados [OK], GH-18 umbrales, GH-19 grafo 21/21) + Critico subagente independiente sin items_fallados; primera pasada de la fase embarque BLOQUEO el zip por falta de esta evidencia (fail-closed real del paso 0, sin zip) y se re-intenta con el veredicto completo"
+    ejecucion: "exit 0 (salidas reales de la puerta --fase pre y del banco de la fase embarque: GH-22 3/3, GH-23 3/3, GH-24 tests portables, GH-25 3/3, GH-26 24/24, GH-06 87 rutas identicas, GH-06b 2 ps1)"
+  critico_subagente:
+    presente: true
+    fuente: "Task subagente verificador independiente agent-699dc318-8e87-485c-ab3b-c76325f675ed (sin permisos de escritura; verificaciones propias en /tmp, cero escrituras en el repo)"
+    subagente: "critico-independiente-v2.1"
+    veredicto: "sin items_fallados (145/145 tests exit 0; puerta pre exit 0 con 42/42 criterios OK auditados; replica independiente 42/42 con sentencias propias; validadores nuevos 11/11 casos sinteticos; perimetro del grafo 21/21; firma de la ficha reconfirmada al cierre)"
+  tests_dos_entornos:
+    presente: true
+    fuente: "pytest sandbox 145/145 exit 0 (102 heredadas + 43 nuevas de la cerradura: banco, gramatica sentencia_python, portabilidad, lecciones, motor embarque, panel, empaquetador); mitad Windows viaja en las sentencias congeladas del banco (S-01..S-03 declaradas en GH-22/GH-23/GH-25, ejecutadas en la fase embarque ANTES del zip) y en la plantilla 12 pasos sin cambios (prevalidada)"
+  prevalidacion_powershell:
+    presente: true
+    fuente: "pwsh 7.4.6 re-provisionado en S142 (ruta oficial GitHub, GH-21): Parser::ParseFile -> update_estrategia.ps1 errores=0 y plantillas/plantilla_script_entrega_proyecto.ps1 errores=0 (ambos SIN cambios de contenido en este ciclo: git diff vacio; la prevalidacion confirma que lo que viaja es exactamente lo prevalidado en v2.0)"
+  contraste_workspace_limpio:
+    presente: true
+    fuente: "GH-19 perimetro del grafo VERDE (21 ficheros modificados/nuevos, todos dentro del grafo declarado en la ficha v2.1; la puerta final lo re-ejecuta contra el estado real)"
+  autoverificacion_embarque:
+    presente: true
+    fuente: "la fase embarque corre en VERDE sobre el PROPIO empaquetado de la entrega v2.1 (paso 0 del empaquetador: manifiesto regenerado + banco S-01..S-03 + GH-22..GH-26 + GH-06/GH-06b + GH-07/GH-17) y el paquete extraido pasa su propia bateria pytest (motor se autoverifica sobre su propio zip)"

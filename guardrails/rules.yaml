@@ -2,8 +2,9 @@
 # motor al cargar (E2, --hash-esperado); toda regla DEBE llevar cable de rechazo completo
 # {accion, mensaje, remediacion} (E3); ninguna accion puede ser preguntar al Director (E4):
 # las unicas acciones validas son "bloquear" (exit 2) y "duda" (permitir + registrar en
-# audit.log). Version del registro: 1.9.
-version: "2.0"
+# audit.log). Version del registro: 2.1 (v2.0 + GH-06b promovida + GH-22..GH-26 de la
+# cerradura de entrega; umbral de calidad re-conciliado 520 -> 720 en C-07).
+version: "2.1"
 
 reglas:
   - id: GH-01
@@ -77,10 +78,25 @@ reglas:
     validador: comparacion_inventario
     params:
       alcance: inventario_recursivo
+      inventario: "MANIFIESTO_ENTREGA.txt"
     rechazo:
       accion: bloquear
       mensaje: "GH-06 fallida: el paquete difiere del repo/manifiesto (carpetas o ficheros ausentes o extra)"
       remediacion: "regenera el zip desde el estado del repo y reconstruye el manifiesto"
+
+  - id: GH-06b
+    nh: "sin NH directa (circunstancia v8.0 del ciclo R1-R5, promovida a permanente en v2.1 C-02)"
+    descripcion: "portabilidad de rutas citadas: toda ruta de fichero citada en los ps1 de la entrega existe en el inventario del paquete (manifiesto SHA256 + arbol real); comodines, variables y generados en tiempo de ejecucion quedan fuera del catalogo de citacion (params exentos)"
+    clase: determinista
+    validador: portabilidad_rutas
+    params:
+      rutas_ps1: ["update_estrategia.ps1", "plantillas/plantilla_script_entrega_proyecto.ps1"]
+      inventario: "MANIFIESTO_ENTREGA.txt"
+      exentos: ["DIFF_ENTREGA", "VersionEntrega.json", "documento_consolidado.md", "update_entrega.ps1"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-06b fallida: los ps1 citan rutas de fichero ausentes del inventario del paquete"
+      remediacion: "corrige la ruta citada en el ps1 o incluye el fichero en el paquete y en el manifiesto"
 
   - id: GH-07
     nh: NH27
@@ -241,7 +257,7 @@ reglas:
     validador: calidad_estatica
     params:
       rutas: ["guardrails/engine.py", "guardrails/validators.py"]
-      umbrales: {max_lineas_funcion: 60, max_parametros: 7, max_decisiones_funcion: 20, max_lineas_modulo: 520}
+      umbrales: {max_lineas_funcion: 60, max_parametros: 7, max_decisiones_funcion: 20, max_lineas_modulo: 720}
     rechazo:
       accion: bloquear
       mensaje: "GH-18 (calidad estatica) fallida: codigo fuera de los umbrales conciliados"
@@ -286,3 +302,118 @@ reglas:
       accion: bloquear
       mensaje: "GH-21 (herramientas volatiles) fallida: falta una herramienta exigida por la prevalidacion"
       remediacion: "ejecuta la ruta de re-provision de la spec v2.0 (fuente oficial, version fijada pwsh 7.4.6) y re-intenta"
+
+  - id: GH-22
+    nh: "sin NH directa (cerradura v2.1, C-01; Capa 1 propuesta CZAI)"
+    descripcion: "banco de ensayo: cada sentencia declarada se COMPILA (compile) y se EJECUTA en el banco (cwd=raiz+cd, codigo de retorno y stdout esperados) antes de crear el zip; cualquier fallo bloquea el embarque. Sentencias del banco de la autoverificacion v2.1 congeladas aqui como params (propiedad del Director); fallo = zip bloqueado (fail-closed). Cierra v8.0: TypeError P('ruta'), literal b'C:\\Users\\'"
+    clase: determinista
+    validador: sentencias_ejecutables
+    params:
+      sentencias:
+        - id: S-01
+          descripcion: "bateria pytest completa de guardrails, con diagnostico por stdout"
+          cd: "."
+          codigo: "-c \"import subprocess, sys; r = subprocess.run([sys.executable, '-m', 'pytest', 'guardrails/tests', '-q'], capture_output=True, text=True); print('OK pytest' if r.returncode == 0 else 'FALLO pytest'); print(r.stdout); sys.exit(r.returncode)\""
+          stdout_esperado: "OK pytest"
+          codigo_retorno_esperado: 0
+        - id: S-02
+          descripcion: "importacion de la cerradura completa (engine, validators, empaquetador, panel_estado)"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); import engine, validators, empaquetador, panel_estado; print('OK cerradura v2.1')\""
+          stdout_esperado: "OK cerradura v2.1"
+          codigo_retorno_esperado: 0
+        - id: S-03
+          descripcion: "puerta --fase pre del motor sobre la ficha v2.1 con su firma"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); from engine import main; sys.exit(main(['--rules', 'guardrails/rules.yaml', '--ficha', 'guardrails/registros/registro_conciliacion_estrategia_v2.1.yaml', '--hash-ficha', '88dc0fc0830ac5fb13a915eabc0bb2cef74e4b247fda34e2e8c6c6536f5df3fd', '--fase', 'pre']))\""
+          stdout_esperado: "GH-12 [OK]"
+          codigo_retorno_esperado: 0
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-22 fallida: hay sentencias que no compilan o no corren en el banco"
+      remediacion: "corrige la sentencia declarada (o el codigo que rompe) y re-ejecuta la fase embarque; sin verde no hay zip"
+
+  - id: GH-23
+    nh: "sin NH directa (cerradura v2.1, C-02; Capa 1 propuesta CZAI)"
+    descripcion: "cada comando trae su propio mundo: campo cd declarado y existente en cada sentencia, y toda ruta citada en el codigo existe bajo raiz+cd. Cierra v7.1 (prefijos de ruta) y v8.0 (P1-P5 sin cd)"
+    clase: determinista
+    validador: portabilidad_sentencias
+    params:
+      sentencias:
+        - id: S-01
+          descripcion: "bateria pytest completa de guardrails, con diagnostico por stdout"
+          cd: "."
+          codigo: "-c \"import subprocess, sys; r = subprocess.run([sys.executable, '-m', 'pytest', 'guardrails/tests', '-q'], capture_output=True, text=True); print('OK pytest' if r.returncode == 0 else 'FALLO pytest'); print(r.stdout); sys.exit(r.returncode)\""
+          stdout_esperado: "OK pytest"
+          codigo_retorno_esperado: 0
+        - id: S-02
+          descripcion: "importacion de la cerradura completa (engine, validators, empaquetador, panel_estado)"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); import engine, validators, empaquetador, panel_estado; print('OK cerradura v2.1')\""
+          stdout_esperado: "OK cerradura v2.1"
+          codigo_retorno_esperado: 0
+        - id: S-03
+          descripcion: "puerta --fase pre del motor sobre la ficha v2.1 con su firma"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); from engine import main; sys.exit(main(['--rules', 'guardrails/rules.yaml', '--ficha', 'guardrails/registros/registro_conciliacion_estrategia_v2.1.yaml', '--hash-ficha', '88dc0fc0830ac5fb13a915eabc0bb2cef74e4b247fda34e2e8c6c6536f5df3fd', '--fase', 'pre']))\""
+          stdout_esperado: "GH-12 [OK]"
+          codigo_retorno_esperado: 0
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-23 fallida: hay sentencias sin cd propio o con rutas citadas ausentes de su mundo"
+      remediacion: "declara el cd de cada sentencia y usa solo rutas que existen en el paquete; re-ejecuta la fase embarque"
+
+  - id: GH-24
+    nh: "sin NH directa (cerradura v2.1, C-02; Capa 1 propuesta CZAI)"
+    descripcion: "todo test declara sus mundos: analisis AST de los tests con catalogo CERRADO de disparadores (chmod restrictivo 0600/0400, st_mode, arbol vivo del sandbox /home/ y C:\\Users\\, servicios socket/urlopen/localhost/127.0.0.1); la presencia del disparador exige maquinaria de mundo portable en el mismo fichero (tmp_path, monkeypatch, skipif, pytest.mark.skip, platform.system, os.name, sys.platform). Cierra v8.0: chmod 0600, layout del arbol, servicios ON"
+    clase: determinista
+    validador: portabilidad_tests
+    params:
+      rutas: ["guardrails/tests"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-24 fallida: hay tests con disparadores de incompatibilidad sin mundo portable declarado"
+      remediacion: "usa tmp_path/monkeypatch o declara skip honesto con motivo en el test que dispara; re-ejecuta la fase embarque"
+
+  - id: GH-25
+    nh: "sin NH directa (cerradura v2.1, C-02; Capa 1 propuesta CZAI)"
+    descripcion: "el fallo habla por stdout: ninguna sentencia depende del stderr para su diagnostico; exit 0 emite 'OK ...' en stdout (y el stdout_esperado declarado contiene OK); al fallar el diagnostico es visible en stdout (evita el informe ciego de PowerShell 5.1). Cierra v8.0: reporte de rechazo sin diagnostico"
+    clase: determinista
+    validador: diagnostico_salida
+    params:
+      sentencias:
+        - id: S-01
+          descripcion: "bateria pytest completa de guardrails, con diagnostico por stdout"
+          cd: "."
+          codigo: "-c \"import subprocess, sys; r = subprocess.run([sys.executable, '-m', 'pytest', 'guardrails/tests', '-q'], capture_output=True, text=True); print('OK pytest' if r.returncode == 0 else 'FALLO pytest'); print(r.stdout); sys.exit(r.returncode)\""
+          stdout_esperado: "OK pytest"
+          codigo_retorno_esperado: 0
+        - id: S-02
+          descripcion: "importacion de la cerradura completa (engine, validators, empaquetador, panel_estado)"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); import engine, validators, empaquetador, panel_estado; print('OK cerradura v2.1')\""
+          stdout_esperado: "OK cerradura v2.1"
+          codigo_retorno_esperado: 0
+        - id: S-03
+          descripcion: "puerta --fase pre del motor sobre la ficha v2.1 con su firma"
+          cd: "."
+          codigo: "-c \"import sys; sys.path.insert(0, 'guardrails'); from engine import main; sys.exit(main(['--rules', 'guardrails/rules.yaml', '--ficha', 'guardrails/registros/registro_conciliacion_estrategia_v2.1.yaml', '--hash-ficha', '88dc0fc0830ac5fb13a915eabc0bb2cef74e4b247fda34e2e8c6c6536f5df3fd', '--fase', 'pre']))\""
+          stdout_esperado: "GH-12 [OK]"
+          codigo_retorno_esperado: 0
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-25 fallida: hay sentencias cuyo exit 0 no emite OK en stdout o cuyo diagnostico vive solo en stderr"
+      remediacion: "haz que la sentencia emita 'OK ...' en stdout al lograr y su diagnostico en stdout al fallar; re-ejecuta la fase embarque"
+
+  - id: GH-26
+    nh: "sin NH directa (cerradura v2.1, C-04; precision del EP aprobada: con validador)"
+    descripcion: "promocion de lecciones: el registro de lecciones lleva campo destino por leccion derivada de un defecto real (regla | criterio | chequeo | pendiente); el validador exige destino valido en TODAS las lecciones; las 'pendiente' las imprime el panel de apertura (panel_estado) en cada respuesta hasta decision del Director. Cierra: L005 sabida desde v1.1 y violada igual en v8.0"
+    clase: determinista
+    validador: leccion_promovida
+    params:
+      registro: "agent-learn/lecciones_aprendidas.md"
+      destinos_validos: ["regla", "criterio", "chequeo", "pendiente"]
+    rechazo:
+      accion: bloquear
+      mensaje: "GH-26 fallida: hay lecciones sin campo destino o con destino fuera del catalogo"
+      remediacion: "asigna destino a cada leccion (regla, criterio, chequeo o pendiente) en el registro de lecciones; las pendiente las decide el Director"

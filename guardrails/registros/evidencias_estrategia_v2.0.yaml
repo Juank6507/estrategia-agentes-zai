@@ -11,6 +11,9 @@ evidencias:
   tests_dos_entornos:
     presente: true
     fuente: "pytest sandbox 102/102 exit 0 (iteracion D7-1 del Gauntlet incluida: el motor descubrio 2 defectos mecanicos y se corrigieron antes de la puerta -- re.escape para patrones LITERALES de criterios y expansion de DIRECTORIOS del grafo en perimetro_grafo); mitad Windows viaja en las sentencias de la entrega (patron v1.5+); prevalidacion pwsh 7.4.6 de artefactos PowerShell asentada en la spec C-06"
+  prevalidacion_powershell:
+    presente: true
+    fuente: "pwsh 7.4.6 sandbox: Parser::ParseFile(update_estrategia.ps1 v4.3.0) -> PARSE_OK 0 errores, 17 funciones; demo -Prueba del script del proyecto VERDE en S133 (C-06)"
   contraste_workspace_limpio:
     presente: true
     fuente: "GH-19 perimetro del grafo VERDE (la puerta final lo re-ejecuta contra el estado real)"

@@ -1,5 +1,22 @@
 # Historial de Versiones -- Estrategia Z.ai
 
+## v2.1 (2026-12-26)
+
+### Motivacion
+Propuesta "CERRADURA DE ENTREGA -- garantia mecanica" v1.0 del agente CZAI (pedido de origen del Director, trace 1a2b82627e0269f9): cinco entregas rechazadas en la PC del Director entre v7.1 y v8.0 con un origen comun -- el artefacto fabricado en Linux se estrenaba en Windows; el empaquetado (I.3.a) era el unico eslabon del ciclo garantizado por TEXTO y no por codigo. Conciliacion: S138 estudio mecanico de la propuesta, S139 asesoria D1-D5 (garantia de implementacion como criterio primero), S140 rectificacion de comunicacion + vision integral, S141 VEREDICTO del Director: "Apruebo D1 a D5 con tus precisiones y la secuencia A; adelante" con condicion de cierre (vision integral asentada: meta/vision_integral_proceso_v2.1.md, cuatro generaciones de garantia normas -> hooks -> Gauntlet -> cerradura). S142: la vision integral declarada correcta y la orden de completar la implementacion con E-P-I. Ficha v2.1 congelada: 9 items C-00..C-08, 42 criterios, firma SHA256 88dc0fc0830ac5fb13a915eabc0bb2cef74e4b247fda34e2e8c6c6536f5df3fd.
+
+### Novedades (la cerradura, cuatro capas)
+1. **Capa 1 -- banco de ensayo:** fase nueva `--fase embarque` del motor (ORDEN: GH-22, GH-23, GH-24, GH-25, GH-26, GH-06, GH-06b, GH-07, GH-17) con --evidencias exigido (fail-closed); nada se embarca si no corrio antes aqui, exactamente como correra alla.
+2. **Reglas nuevas (rules.yaml v2.1, catalogo GH-01..GH-21 + GH-06b + GH-22..GH-26 = 27):** GH-22 sentencias_ejecutables (compile + ejecucion con retorno y stdout esperados; sentencias del banco congeladas como params), GH-23 portabilidad_sentencias (cd propio y rutas citadas dentro del mundo), GH-24 portabilidad_tests (AST con catalogo cerrado de disparadores y de maquinaria portable), GH-25 diagnostico_salida (OK por stdout; diagnostico nunca solo en stderr), GH-26 leccion_promovida (campo destino obligatorio en el registro de lecciones; pendiente impresa en el panel), GH-06b portabilidad_rutas (circunstancia v8.0 PROMOVIDA a permanente: rutas citadas en los ps1 dentro del inventario).
+3. **Capa 2 -- cerradura en I.3.a:** guardrails/empaquetador.py (NUEVO) con paso 0 obligatorio: regenera el manifiesto SHA256, invoca --fase embarque y SIN VERDE NO HAY ZIP; zip sin .git (L022) con verificacion umbral cero (inventario + SHA256 al 100%, manifiesto viajando dentro del zip, leccion v7.7); salida solo por download/ (GH-02). La plantilla del ps1 (12 pasos) NO cambia (criterio C-03.4 de ausencia la protege).
+4. **Capa 3 -- sentencias como datos (gramatica-primero):** quinto tipo `sentencia_python` del catalogo cerrado de la ficha con campos fijos {id, descripcion, cd, codigo, stdout_esperado, codigo_retorno_esperado}; el motor valida la gramatica AL CARGAR la ficha (tipo fuera de catalogo o sentencia incompleta = ficha rechazada, E1/E2); el banco ejecuta las sentencias congeladas, nunca una re-interpretacion del agente.
+5. **Capa 4 -- panel desde el registro:** guardrails/panel_estado.py (NUEVO) imprime el bloque de estado LEYENDO los registros (reglas vigentes, ficha con firma, lecciones pendientes GH-26, _encendido.json); vive dentro del guardian del despertar: sin VERDE no hay panel; remision unica en prompt_arranque.md Paso 1.5 (d) (patron S119).
+6. **Re-umbral conciliado (C-07):** max_lineas_modulo 520 -> 720 (validators.py 456 -> 708 con la obra); los demas umbrales intactos (60/7/20).
+7. **Motor:** +6 validadores (17 en total) y +6 reglas; tests 102 -> ~118; agent-learn/lecciones_aprendidas.md con campo destino en las 24 lecciones (L001..L024).
+
+### Transicion
+NH intacta; GH-01..GH-21 solo se añaden (nada se modifica ni retira); update_estrategia.ps1 v4.3.0 sin cambios; la sentencia del Director sigue siendo la ultima palabra (NH5); CZAI hereda la cerradura al distribuir guardrails/ en su siguiente ciclo (un dato, un dueño). I-close con AUTOVERIFICACION: la fase embarque corre en VERDE sobre el PROPIO empaquetado de la entrega (el motor se autoverifica sobre su propio paquete).
+
 ## v2.0 (2026-12-26)
 
 ### Motivacion
